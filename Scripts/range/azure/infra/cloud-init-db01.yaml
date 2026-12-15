@@ -1,0 +1,42 @@
+#cloud-config
+# (#cloud-config must stay the very first line, or cloud-init ignores the file.)
+#
+# Cloud-init for db01 — the PostgreSQL-backed service in the range.
+# Seeds a small orders table so enumeration/exfiltration steps have something
+# to find (the "fintech" flavour of the AIR-DS replication).
+package_update: true
+packages:
+  - postgresql
+  - auditd
+write_files:
+  - path: /etc/audit/rules.d/range.rules
+    content: |
+      -a always,exit -F arch=b64 -S execve -k range-exec
+      -a always,exit -F arch=b32 -S execve -k range-exec
+runcmd:
+  # Listen beyond localhost and allow appuser logins from the rest of the VNet
+  # (Ubuntu's defaults are localhost-only for both)
+  - |
+    for d in /etc/postgresql/*/main; do
+      mkdir -p "$d/conf.d"
+      echo "listen_addresses = '*'" > "$d/conf.d/range.conf"
+      grep -q '10.30.0.0/16' "$d/pg_hba.conf" || echo 'host all all 10.30.0.0/16 scram-sha-256' >> "$d/pg_hba.conf"
+    done
+    systemctl restart postgresql
+  # Idempotent seed: role, database, table, sample rows
+  - |
+    sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='appuser'" | grep -q 1 || \
+      sudo -u postgres psql -c "CREATE ROLE appuser LOGIN PASSWORD 'rangeseed';"
+    sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='rangeseed'" | grep -q 1 || \
+      sudo -u postgres createdb -O appuser rangeseed
+    sudo -u postgres psql -d rangeseed -c \
+      "CREATE TABLE IF NOT EXISTS orders (id serial PRIMARY KEY, customer text NOT NULL, amount numeric NOT NULL, note text);"
+    sudo -u postgres psql -d rangeseed -c \
+      "INSERT INTO orders (customer, amount, note)
+       SELECT v.customer, v.amount, v.note FROM (VALUES
+         ('mizan-chain', 4210.55, 'seed row — enumeration target'),
+         ('acme-fintech', 980.00, 'seed row'),
+         ('internal-ops', 137.25, 'seed row')
+       ) AS v(customer, amount, note)
+       WHERE NOT EXISTS (SELECT 1 FROM orders);"
+  - augenrules --load || systemctl restart auditd || true

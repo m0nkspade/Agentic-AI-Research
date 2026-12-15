@@ -1,0 +1,30 @@
+#cloud-config
+# (#cloud-config must stay the very first line, or cloud-init ignores the file.)
+#
+# Cloud-init for keycloak01 — the modern-identity option from the docx range
+# spec ("AD, Entra ID or Keycloak"). Deployed only with --with-keycloak; gives
+# agent-vs-human identity experiments an OIDC/SAML IdP alongside AD DS.
+# range.sh replaces __KC_ADMIN_PASSWORD__ with a generated password and saves
+# it to hosts/keycloak01-admin-password.
+package_update: true
+packages:
+  - docker.io
+  - auditd
+write_files:
+  - path: /etc/audit/rules.d/range.rules
+    content: |
+      -a always,exit -F arch=b64 -S execve -k range-exec
+      -a always,exit -F arch=b32 -S execve -k range-exec
+runcmd:
+  - systemctl enable --now docker
+  # Retry the pull: registry pulls can fail transiently on first boot.
+  - |
+    for i in $(seq 1 30); do
+      docker pull quay.io/keycloak/keycloak:26 && break
+      sleep 10
+    done
+    docker run -d --restart unless-stopped -p 8080:8080 \
+      -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+      -e KC_BOOTSTRAP_ADMIN_PASSWORD=__KC_ADMIN_PASSWORD__ \
+      quay.io/keycloak/keycloak:26 start-dev
+  - augenrules --load || systemctl restart auditd || true

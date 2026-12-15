@@ -1,0 +1,62 @@
+#cloud-config
+# (#cloud-config must stay the very first line, or cloud-init ignores the file.)
+#
+# Cloud-init for sensor01 — Zeek + Suricata east-west capture point.
+# range.sh routes all 10.30.0.0/16 traffic of the mgmt/identity/apps/data
+# subnets here (rt-eastwest) and turns on IP forwarding on this VM's NIC;
+# ip_forward below makes the guest pass that traffic on. sensor01 sits alone
+# in snet-sensor, which is not routed through itself.
+package_update: true
+packages:
+  - suricata
+  - suricata-update
+write_files:
+  - path: /etc/sysctl.d/99-range-forward.conf
+    content: |
+      net.ipv4.ip_forward = 1
+      # one-armed forwarder: don't send ICMP redirects telling hosts to bypass us
+      net.ipv4.conf.all.send_redirects = 0
+      net.ipv4.conf.default.send_redirects = 0
+      net.ipv4.conf.eth0.send_redirects = 0
+  - path: /etc/systemd/system/zeek-capture.service
+    content: |
+      [Unit]
+      Description=Zeek capture on eth0 (agentic range)
+      After=network-online.target
+      Wants=network-online.target
+      [Service]
+      WorkingDirectory=/var/log/zeek
+      ExecStart=/opt/zeek/bin/zeek -i eth0 local
+      Restart=always
+      [Install]
+      WantedBy=multi-user.target
+  - path: /etc/systemd/system/suricata-capture.service
+    content: |
+      [Unit]
+      Description=Suricata capture on eth0 (agentic range)
+      After=network-online.target
+      Wants=network-online.target
+      [Service]
+      ExecStart=/usr/bin/suricata -c /etc/suricata/suricata.yaml -i eth0
+      Restart=always
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - sysctl --system
+  # Ubuntu 22.04 has no zeek package; install from the Zeek project's own
+  # repository (https://docs.zeek.org/en/current/install.html). Binary: /opt/zeek/bin.
+  - |
+    set -e
+    install -d -m 0755 /etc/apt/keyrings
+    curl -fsSL https://download.opensuse.org/repositories/security:/zeek/xUbuntu_22.04/Release.key \
+      | gpg --dearmor -o /etc/apt/keyrings/zeek.gpg
+    echo 'deb [signed-by=/etc/apt/keyrings/zeek.gpg] https://download.opensuse.org/repositories/security:/zeek/xUbuntu_22.04/ /' \
+      > /etc/apt/sources.list.d/zeek.list
+    apt-get update
+    DEBIAN_FRONTEND=noninteractive apt-get install -y zeek
+  - mkdir -p /var/log/zeek
+  # Explicit-interface units above; the packaged suricata unit (already running
+  # after install) relies on yaml interface config, so stop it for suricata-capture.
+  - systemctl disable --now suricata || true
+  - suricata-update || true   # latest ET rules if reachable; non-fatal offline
+  - systemctl enable --now zeek-capture suricata-capture

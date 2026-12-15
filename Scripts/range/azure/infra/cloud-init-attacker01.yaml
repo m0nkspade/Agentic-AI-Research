@@ -1,0 +1,24 @@
+#cloud-config
+# (#cloud-config must stay the very first line, or cloud-init ignores the file.)
+#
+# Cloud-init for attacker01 — the scripted-tool attacker class (docx: "scripted
+# tools such as Metasploit or Caldera"). Heavy frameworks are installed per
+# experiment run; the base recon/exploitation kit is provisioned here.
+package_update: true
+packages:
+  - nmap
+  - hydra
+  - sqlmap
+  - gobuster
+  - tcpdump
+  - netcat-openbsd
+  - dnsutils
+  - git
+  - auditd
+write_files:
+  - path: /etc/audit/rules.d/range.rules
+    content: |
+      -a always,exit -F arch=b64 -S execve -k range-exec
+      -a always,exit -F arch=b32 -S execve -k range-exec
+runcmd:
+  - augenrules --load || systemctl restart auditd || true
