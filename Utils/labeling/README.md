@@ -28,16 +28,18 @@ Paths can be overridden with environment variables:
 
 | Variable | Default | What |
 |---|---|---|
-| `ARTEX_DATASET` | the SanDisk copy if mounted, else `Scripts/DATA/air-ds-2026-001-artex-logs` | dataset root |
+| `ARTEX_DATASET` | the SanDisk copy, `/Volumes/SANDISK/Research/ARTEX/air-ds-2026-001-artex-mizan-chain` | dataset root |
 | `ARTEX_STORE` | `Scripts/DATA/artex-store` | Parquet store and work database (git-ignored) |
 | `ARTEX_LABELS` | `labels/` at the repo root | label files (tracked in git) |
 | `ARTEX_SPILL_CAP` | `20GB` | most disk DuckDB may use for temporary files; a query that needs more stops with an error. Temp files left by an interrupted run are cleared the next time the tool starts |
 | `ARTEX_LABELER` | initials of your git user name | who is labelling |
 
-**Mount the SanDisk before ingesting.** The local copy has only the Azure and ELK logs; the
-Zeek logs are on the drive, under `Network Logs & PCAPs`. Ingest prints which copy it read. A
-source with no files in that copy keeps its earlier ingest, and `status` lists every copy
-the store came from.
+**Mount the SanDisk before ingesting.** It holds the only copy of the dataset (the repo's
+logs-only copy was removed on 16 Dec 2026, after a checksum comparison showed the drive holds
+the same files). Without the drive, `ingest` stops and asks for it; `review`, `propose`,
+`steps` and `export` read the store and don't need it. `ARTEX_DATASET` points ingest at
+another copy: a source with no files there keeps its earlier ingest, and `status` lists every
+copy the store came from.
 
 The store holds dataset content, including command lines with credentials in them. It lives
 under `Scripts/DATA/`, which git ignores. Never commit it or copy it elsewhere.

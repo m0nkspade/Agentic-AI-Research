@@ -9,7 +9,7 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 | Work | State |
 |---|---|
 | Survey of datasets, research questions and gaps | Done, 10 Dec 2026 ([the gaps doc](Docs/Agentic-attack-detection-datasets-questions-gaps.docx)) |
-| Public datasets | 10 downloaded to local disk, about 18 GB (not in git) |
+| Public datasets | 10 downloaded (not in git): 9 on local disk, about 15 GB; AIR-DS-2026-001 on the external SanDisk |
 | Labeling AIR-DS-2026-001 (ARTEX vs Mizan Chain) | Guide written; labeling tool built ([`Utils/labeling/`](Utils/labeling/)); no batches reviewed yet |
 | Azure cyber range | Provisioning script written ([`range.sh`](Scripts/range/azure/range.sh)) |
 
@@ -57,11 +57,11 @@ Gaps A and E come first: they answer what a SOC buyer asks (does it work, and wh
 
 ## Datasets
 
-All of these are in `Scripts/DATA/`. Fit is rated for detecting agentic attackers. **NC** marks a non-commercial licence, which matters for industry work.
+All of these are in `Scripts/DATA/` except AIR-DS-2026-001, which is on the external SanDisk drive. Fit is rated for detecting agentic attackers. **NC** marks a non-commercial licence, which matters for industry work.
 
 | Dataset | Fit | Licence | Local size |
 |---|---|---|---|
-| AIR-DS-2026-001, ARTEX vs Mizan Chain (logs only) | High: the only real ARTEX telemetry | CC BY-NC 4.0 (**NC**), gated | 3.2 GB |
+| AIR-DS-2026-001, ARTEX vs Mizan Chain | High: the only real ARTEX telemetry | CC BY-NC 4.0 (**NC**), gated | none (on the SanDisk: 3.2 GB of logs, 401 GB in all) |
 | Honey for the Agent (DTU): LLMs as SSH operators | High for shell fingerprinting | CC BY 4.0 | 150 MB |
 | AutoPenBench | High, as a data generator | MIT | 2 MB |
 | CVE-Bench | High, as a data generator | Apache-2.0 | 273 MB |
@@ -72,7 +72,7 @@ All of these are in `Scripts/DATA/`. Fit is rated for detecting agentic attacker
 | Bear Builds Honeynet | Medium: AI-tool probing in the wild | CC BY 4.0 | 1.3 GB |
 | CTU-HONEY-LLM-2 | Low: deception side | CC BY 4.0 | 6 MB |
 
-The full AIR-DS release (PCAPs, disk images and memory dumps, about 401 GB) is on an external drive. ANT, OpTC, AIT, LANL and CSE-CIC-IDS2018 are not downloaded yet. `Scripts/DATA/README.md` lists each dataset's source and licence, the checks run on each download, and why the others were skipped.
+AIR-DS-2026-001 lives on the SanDisk external drive (`/Volumes/SANDISK/Research/ARTEX/`): the logs plus the PCAPs, disk images and memory dumps, about 401 GB. The repo's logs-only copy was removed on 16 Dec 2026 after a checksum comparison against the drive. ANT, OpTC, AIT, LANL and CSE-CIC-IDS2018 are not downloaded yet. `Scripts/DATA/README.md` lists each dataset's source and licence, the checks run on each download, and why the others were skipped.
 
 ## Labeling AIR-DS-2026-001
 

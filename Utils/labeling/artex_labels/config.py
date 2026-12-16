@@ -3,7 +3,7 @@
 Every value here comes from the labeling guide. Change paths with environment
 variables rather than by editing this file:
 
-  ARTEX_DATASET  dataset root (default: the SanDisk copy, else the local logs copy)
+  ARTEX_DATASET  dataset root (default: the SanDisk copy)
   ARTEX_STORE    where ingest writes Parquet and the work database
   ARTEX_LABELS   where the label CSVs live (tracked in git)
   ARTEX_LABELER  your initials, written into decisions and labels
@@ -18,14 +18,13 @@ TOOL_DIR = Path(__file__).resolve().parent.parent          # Utils/labeling
 REPO = TOOL_DIR.parent.parent                              # repo root
 
 SANDISK = Path("/Volumes/SANDISK/Research/ARTEX/air-ds-2026-001-artex-mizan-chain")
-_LOCAL_LOGS = REPO / "Scripts/DATA/air-ds-2026-001-artex-logs"
 
 
 def dataset_root() -> Path:
     env = os.environ.get("ARTEX_DATASET")
     if env:
         return Path(env)
-    return SANDISK if SANDISK.exists() else _LOCAL_LOGS
+    return SANDISK   # the only copy: the repo's local logs copy was removed on 16 Dec 2026
 
 
 STORE = Path(os.environ.get("ARTEX_STORE", REPO / "Scripts/DATA/artex-store"))

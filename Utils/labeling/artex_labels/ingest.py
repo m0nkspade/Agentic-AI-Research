@@ -62,14 +62,18 @@ def resolve(a, root):
 def run(only=None, quiet=False):
     root = config.dataset_root()
     if not root.exists():
-        raise SystemExit(f"dataset not found at {root}; plug in the drive or set ARTEX_DATASET")
+        if root == config.SANDISK:
+            raise SystemExit(f"the SanDisk isn't mounted (looked for {root}). Plug it in and run this again,\n"
+                             "or set ARTEX_DATASET to another copy. Only ingest needs it: review, propose,\n"
+                             "steps and export read the store.")
+        raise SystemExit(f"dataset not found at {root} (set by ARTEX_DATASET)")
     config.RECORDS_DIR.mkdir(parents=True, exist_ok=True)
     config.QUARANTINE_DIR.mkdir(parents=True, exist_ok=True)
     if not quiet:
         print(f"Reading {root}")
         if root != config.SANDISK:
-            print(f"  (the SanDisk copy at {config.SANDISK} is not mounted or not chosen. The local copy has\n"
-                  f"   only the Azure and ELK logs: Zeek is skipped and any earlier Zeek ingest is kept.)")
+            print("  (ARTEX_DATASET points away from the SanDisk: any source this copy lacks keeps its\n"
+                  "   earlier ingest.)")
     if not only or any(o.startswith("triage-") for o in only):
         from . import triage
         triage.convert(root, quiet=quiet)
