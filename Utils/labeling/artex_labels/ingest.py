@@ -10,12 +10,17 @@ from datetime import datetime, timezone
 
 import duckdb
 
-from . import config
+from . import config, store
 from .adapters import ADAPTERS, COLUMNS, MACROS
 
 
 def connect(path=":memory:", read_only=False):
     con = duckdb.connect(str(path), read_only=read_only)
+    if str(path) == ":memory:":
+        # Ingest opens one of these per run and runs alone, so leftovers are stale.
+        spill = config.STORE / "ingest.tmp"
+        store.clear_stale_spill(spill)
+        store.limit_spill(con, spill)
     if not read_only:
         for m in MACROS:
             con.execute(m)

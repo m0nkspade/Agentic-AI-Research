@@ -31,6 +31,7 @@ Paths can be overridden with environment variables:
 | `ARTEX_DATASET` | the SanDisk copy if mounted, else `Scripts/DATA/air-ds-2026-001-artex-logs` | dataset root |
 | `ARTEX_STORE` | `Scripts/DATA/artex-store` | Parquet store and work database (git-ignored) |
 | `ARTEX_LABELS` | `labels/` at the repo root | label files (tracked in git) |
+| `ARTEX_SPILL_CAP` | `20GB` | most disk DuckDB may use for temporary files; a query that needs more stops with an error. Temp files left by an interrupted run are cleared the next time the tool starts |
 | `ARTEX_LABELER` | initials of your git user name | who is labelling |
 
 **Mount the SanDisk before ingesting.** The local copy has only the Azure and ELK logs; the

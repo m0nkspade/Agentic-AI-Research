@@ -7,6 +7,7 @@ variables rather than by editing this file:
   ARTEX_STORE    where ingest writes Parquet and the work database
   ARTEX_LABELS   where the label CSVs live (tracked in git)
   ARTEX_LABELER  your initials, written into decisions and labels
+  ARTEX_SPILL_CAP  most disk DuckDB may use for temporary files (default 20GB)
 """
 import os
 import subprocess
@@ -32,6 +33,7 @@ LABELS = Path(os.environ.get("ARTEX_LABELS", REPO / "labels"))
 RECORDS_DIR = STORE / "records"
 QUARANTINE_DIR = STORE / "quarantine"
 WORK_DB = STORE / "work.duckdb"
+SPILL_CAP = os.environ.get("ARTEX_SPILL_CAP", "20GB")
 
 
 def labeler() -> str:
