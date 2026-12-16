@@ -62,6 +62,11 @@ ingest → propose → review → steps → sweep / sample → export → check
    - `list`: every batch with its state (pending, accepted, rejected, changed).
    - `show N`: a fixed random sample of the batch's records, credentials masked. `-n 50`
      for more, `--all` for every record.
+   - `show N --patterns`: the whole batch summarised instead of sampled. It lists the top
+     hosts, accounts, processes, programs run, statuses and evidence; then the batch grouped
+     into shapes (the command, path or operation with numbers, addresses, GUIDs and encoded
+     data generalised), most common first; then the shapes that occur only once. `-n`
+     sets how many shapes each list shows (default 25).
    - `accept N [N …] --note "…"` / `reject N …`: decide whole batches.
    - `conflicts`: records two rules label differently.
    - `record SOURCE KEY`: one record in full and every proposal on it.
@@ -89,6 +94,10 @@ sources.
 - Read `show` for every batch before accepting it. It shows 10 records by default; use
   `-n 50` for big batches. If a record in the sample is wrong, don't accept the batch:
   reject it, then fix the rule or decide the record.
+- For a batch too big to read, use `show --patterns`. Check that the hosts, accounts and
+  processes are what the rule claims, and that the common shapes fit the class. Then read
+  the rare list: a record that doesn't belong usually shows up there, since it matches
+  none of the batch's habits. Say in `--note` that you reviewed by pattern.
 - A batch's fingerprint covers its records and their roles. When a rule change alters a
   batch, it turns **changed** and drops out of the labels until someone accepts it again.
 - Note why in `--note`. It goes into `decisions.csv` and the adjudication record.
@@ -185,10 +194,13 @@ These matter when reviewing and are worth adding to the guide:
   `C:\Packages\Plugins`. The guide says extension scripts there are benign; for Run Command
   they're whoever made the ARM call. The operator used Run Command too, before the run and
   at 18:42.
-- **The 19:42–19:45 ARM calls from the company egress are unresolved.** These are storage
-  `listKeys` and `runCommand` on web01, from 135.116.68.125. The egress proxy has no matching
-  connection; lnx01 and k8s02 are the likely origins. They're proposed as unknown/low for a
-  person to decide.
+- **The 19:42–19:45 ARM calls from the company egress are probably the web shell's.** These
+  are storage `listKeys` and `runCommand` on web01, from 135.116.68.125. Matched to the second
+  they arrived, the egress proxy showed nothing. But the proxy logs a connection when it
+  closes, and matched over each connection's whole span, all 12 fall inside one long-lived
+  connection from web01 (port 55498), open while agent processes ran there. Defender has no
+  record of the process that opened it, so the egress rule proposes them agent with low
+  confidence (`egress/activity-log/agent/low`). Read that whole batch before accepting it.
 - **The guide disagrees with itself about 05:57.** The actor-class table calls the agent
   address's requests before the run lab-operator; the edge cases say unknown. The tool
   proposes unknown.

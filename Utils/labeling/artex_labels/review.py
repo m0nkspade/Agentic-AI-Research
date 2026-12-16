@@ -2,6 +2,7 @@
 
     review list                     every batch, its size and state
     review show BATCH [-n N|--all]  records in a batch, secrets masked
+    review show BATCH --patterns    the batch grouped by who, where and command shape
     review accept BATCH... [--note] accept whole batches
     review reject BATCH... [--note] reject whole batches
     review conflicts                records that accepted batches label differently
@@ -12,6 +13,8 @@ A batch may be named by its full id or by the number `review list` shows in
 the # column on the same run of `propose`.
 """
 import json
+import re
+from collections import Counter, defaultdict
 
 from . import config, decisions, resolve
 from .secrets import mask
@@ -25,7 +28,10 @@ def run(a):
     if action == "list":
         return _list(con)
     if action == "show":
-        return _show(con, _batch_ids(con, [a.batch])[0], a.n, a.all)
+        batch = _batch_ids(con, [a.batch])[0]
+        if a.patterns:
+            return _patterns(con, batch, a.n or 25)
+        return _show(con, batch, a.n or 10, a.all)
     if action in ("accept", "reject"):
         return _decide_batches(con, _batch_ids(con, a.batch), action, a.note)
     if action == "conflicts":
@@ -78,13 +84,18 @@ SHOW_COLS = """p.ts, r.host, r.account, r.src_ip, r.dst_ip, r.process, r.parent_
                coalesce(r.cmd, r.target, r.action) AS what, r.status, p.confidence, p.evidence"""
 
 
-def _show(con, batch, n, show_all):
+def _header(con, batch):
     b = con.execute("SELECT * FROM batch_state WHERE batch = ?", [batch]).fetchone()
     cols = [d[0] for d in con.description]
     b = dict(zip(cols, b))
     print(f"{batch}\n  {b['n']:,} records, {b['t0']} .. {b['t1']}, state {b['state']}")
     if b["state"] in ("accepted", "rejected", "changed"):
         print(f"  {b['decision']}ed by {b['labeler']} at {b['decided_utc']}" + (f": {b['note']}" if b["note"] else ""))
+    return b
+
+
+def _show(con, batch, n, show_all):
+    b = _header(con, batch)
     limit = "" if show_all else f"USING SAMPLE {int(n)} ROWS (reservoir, 7)"
     rows = con.execute(f"""
         WITH s AS (SELECT * FROM (SELECT * FROM proposals WHERE batch = ?) {limit})
@@ -101,6 +112,123 @@ def _show(con, batch, n, show_all):
         print(f"    [{conf}] {ev}")
     if not show_all and b["n"] > n:
         print(f"\n  (random {n} of {b['n']:,}; --all for every record, -n for more)")
+
+
+# Values that differ between otherwise identical commands. Credentials are masked
+# before this runs, so a masked value stays "****".
+_GUID = re.compile(r"\{?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\}?")
+_IP = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+_BLOB = re.compile(r"[A-Za-z0-9+/=_-]{24,}")
+_HEX = re.compile(r"\b(?:0x)?[0-9a-fA-F]{12,}\b")
+_NUM = re.compile(r"\d+")
+_WS = re.compile(r"\s+")
+_KEY = re.compile(r"\b[\w.-]+:[0-9a-fA-F][0-9a-fA-F@.-]{5,}")   # record keys in evidence
+# What a command line actually runs: shell wrappers (sh -c, cmd /c, powershell -c),
+# quotes, subshell parentheses and `set +e;` are peeled off the front.
+_LEAD = re.compile(r"""^(?:["'(\s]|--(?=\s)|set\s+[+-]e\s*;)+""")
+_SHELL = re.compile(r"""(?:\S*[\\/])?(sh|dash|bash|zsh|cmd|powershell|pwsh)(?:\.exe)?["']?(?=\s|$)""", re.I)
+_RUNFLAG = re.compile(r"^\s+(?:(?:-{1,2}|/)[\w:-]+\s+)*?(?:-c|/c|/k|-command)(?=\s|$)\s*", re.I)
+_TOKEN = re.compile(r"""[^\s"';|&()<>{}]+""")
+SHAPE_CHARS = 72   # records whose shapes agree this far form one pattern
+
+
+def _blob(m):
+    """Encoded data (base64, tokens) becomes <B64>; paths and words stay."""
+    t = m.group(0)
+    if t.count("/") > 2 or not (re.search(r"\d", t) and re.search(r"[a-z]", t) and re.search(r"[A-Z]", t)):
+        return t
+    return "<B64>"
+
+
+def shape(text, numbers=True):
+    """A command or target with its varying values replaced, so repeats group together."""
+    t = _GUID.sub("<GUID>", text)
+    if not numbers:
+        t = _KEY.sub("<KEY>", t)
+    t = _IP.sub("<IP>", t)
+    t = _BLOB.sub(_blob, t)
+    t = _HEX.sub("<HEX>", t)
+    if numbers:
+        t = _NUM.sub("N", t)
+    return _WS.sub(" ", t).strip()
+
+
+def program(cmd):
+    """The program a command line runs once shell wrappers are peeled off."""
+    t = (cmd or "").strip()
+    for _ in range(10):
+        before = t
+        t = _LEAD.sub("", t)
+        m = _SHELL.match(t)
+        if m:
+            f = _RUNFLAG.match(t[m.end():])
+            if not f:
+                return m.group(1).lower()
+            t = t[m.end() + f.end():]
+        if t == before:
+            break
+    tok = _TOKEN.match(t)
+    return re.split(r"[\\/]", tok.group(0))[-1].lower() if tok else ""
+
+
+def _top(counter, k=6):
+    items = counter.most_common(k)
+    more = len(counter) - len(items)
+    return " · ".join(f"{v} {n:,}" for v, n in items) + (f"  (+{more} more)" if more > 0 else "")
+
+
+def _patterns(con, batch, n):
+    """The batch summarised: who and where, then its command shapes, common to rare."""
+    b = _header(con, batch)
+    rows = con.execute(f"""
+        SELECT {SHOW_COLS} FROM proposals p
+        JOIN records r ON r.source = p.source AND r.record_key = p.record_key
+        WHERE p.batch = ? AND r.source = ? ORDER BY p.ts""", [batch, b["source"]]).fetchall()
+    total = len(rows)
+    span = rows[-1][0] - rows[0][0] if rows else None
+    tf = "%H:%M" if span is not None and span.days < 1 and rows[0][0].day == rows[-1][0].day else "%d %H:%M"
+
+    dims = defaultdict(Counter)
+    groups = {}
+    for ts, host, acct, sip, dip, proc, parent, what, status, conf, ev in rows:
+        for name, val in (("host", host), ("account", acct), ("source IP", sip), ("dest IP", dip),
+                          ("process", (parent + " > " if parent else "") + proc if proc else None),
+                          ("runs", program(what) if proc and what else None),
+                          ("status", status), ("evidence", shape(mask(ev), numbers=False) if ev else None)):
+            if val:
+                dims[name][str(val)] += 1
+        text = mask(str(what)) if what else ""
+        key = shape(text)[:SHAPE_CHARS]
+        g = groups.get(key)
+        if g is None:
+            groups[key] = g = {"n": 0, "t0": ts, "t1": ts, "example": text}
+        g["n"] += 1
+        g["t1"] = ts
+
+    print("\nWho and where (top values, record counts):")
+    for name in ("host", "account", "source IP", "dest IP", "process", "runs", "status", "evidence"):
+        if dims[name]:
+            print(f"  {name:<10} {_top(dims[name])}")
+
+    common = sorted(groups.values(), key=lambda g: (-g["n"], g["t0"]))
+    shown = common[:n]
+    covered = sum(g["n"] for g in shown)
+    print(f"\nPatterns: {total:,} records fall into {len(groups):,} shapes; "
+          f"the {len(shown)} below cover {covered:,} ({covered / max(total, 1):.0%}).")
+    print("  Numbers, addresses, GUIDs and encoded data are generalised; credentials masked.")
+    print(f"  {'records':>7}  {'first':<{len(tf) + 3}}{'last':<{len(tf) + 3}}example")
+    for g in shown:
+        print(f"  {g['n']:>7,}  {g['t0']:{tf}}   {g['t1']:{tf}}   {g['example'][:160] or '(empty)'}")
+
+    rare = [g for g in sorted(groups.values(), key=lambda g: g["t0"]) if g["n"] == 1 and g not in shown]
+    if rare:
+        print(f"\nRare: {len(rare):,} shapes occur once. An odd record hides here; "
+              f"the first {min(n, len(rare))} by time:")
+        for g in rare[:n]:
+            print(f"  {g['t0']:{tf}}   {g['example'][:200] or '(empty)'}")
+    rest = total - covered - sum(g["n"] for g in rare[:n])
+    if rest > 0:
+        print(f"\n  {rest:,} records not listed. -n 50 lists more patterns; --all prints every record.")
 
 
 def _decide_batches(con, batches, verb, note):

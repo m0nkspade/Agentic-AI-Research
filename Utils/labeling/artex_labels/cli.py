@@ -17,10 +17,12 @@ def main(argv=None):
     s = sub.add_parser("review", help="list, inspect, accept or reject proposal batches")
     rs = s.add_subparsers(dest="action")
     rs.add_parser("list", help="every batch and its state (default)")
-    x = rs.add_parser("show", help="sample records from a batch")
+    x = rs.add_parser("show", help="sample records from a batch, or its patterns")
     x.add_argument("batch")
-    x.add_argument("-n", type=int, default=10)
+    x.add_argument("-n", type=int, help="records to sample (default 10), or patterns to list (default 25)")
     x.add_argument("--all", action="store_true", help="every record, not a sample")
+    x.add_argument("--patterns", action="store_true",
+                   help="group the whole batch by host, account, process and command shape")
     for verb in ("accept", "reject"):
         x = rs.add_parser(verb, help=f"{verb} whole batches")
         x.add_argument("batch", nargs="+")
