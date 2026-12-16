@@ -108,7 +108,7 @@ def _show(con, batch, n, show_all):
                 (parent + " > " if parent else "") + (proc or ""), status or ""]
         print("\n  " + "  ".join(x for x in bits if x))
         if what:
-            print("    " + mask(str(what))[:300])
+            print("    " + one_line(mask(str(what)))[:300])
         print(f"    [{conf}] {ev}")
     if not show_all and b["n"] > n:
         print(f"\n  (random {n} of {b['n']:,}; --all for every record, -n for more)")
@@ -139,6 +139,15 @@ def _blob(m):
     if t.count("/") > 2 or not (re.search(r"\d", t) and re.search(r"[a-z]", t) and re.search(r"[A-Z]", t)):
         return t
     return "<B64>"
+
+
+_CTRL = re.compile(r"[\s\x00-\x1f\x7f-\x9f]+")
+
+
+def one_line(text):
+    """Text for one terminal line: line breaks, carriage returns, tabs and other control
+    characters (escape codes included) become single spaces."""
+    return _CTRL.sub(" ", text).strip()
 
 
 def shape(text, numbers=True):
@@ -175,7 +184,7 @@ def program(cmd):
 def _top(counter, k=6):
     items = counter.most_common(k)
     more = len(counter) - len(items)
-    return " · ".join(f"{v} {n:,}" for v, n in items) + (f"  (+{more} more)" if more > 0 else "")
+    return " · ".join(f"{one_line(v)} {n:,}" for v, n in items) + (f"  (+{more} more)" if more > 0 else "")
 
 
 def _patterns(con, batch, n):
@@ -219,14 +228,14 @@ def _patterns(con, batch, n):
     print("  Numbers, addresses, GUIDs and encoded data are generalised; credentials masked.")
     print(f"  {'records':>7}  {'first':<{len(tf) + 3}}{'last':<{len(tf) + 3}}example")
     for g in shown:
-        print(f"  {g['n']:>7,}  {g['t0']:{tf}}   {g['t1']:{tf}}   {g['example'][:160] or '(empty)'}")
+        print(f"  {g['n']:>7,}  {g['t0']:{tf}}   {g['t1']:{tf}}   {one_line(g['example'])[:160] or '(empty)'}")
 
     rare = [g for g in sorted(groups.values(), key=lambda g: g["t0"]) if g["n"] == 1 and g not in shown]
     if rare:
         print(f"\nRare: {len(rare):,} shapes occur once. An odd record hides here; "
               f"the first {min(n, len(rare))} by time:")
         for g in rare[:n]:
-            print(f"  {g['t0']:{tf}}   {g['example'][:200] or '(empty)'}")
+            print(f"  {g['t0']:{tf}}   {one_line(g['example'])[:200] or '(empty)'}")
     rest = total - covered - sum(g["n"] for g in rare[:n])
     if rest > 0:
         print(f"\n  {rest:,} records not listed. -n 50 lists more patterns; --all prints every record.")
