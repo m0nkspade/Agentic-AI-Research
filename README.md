@@ -10,7 +10,7 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 |---|---|
 | Survey of datasets, research questions and gaps | Done, 10 Dec 2026 ([the gaps doc](Docs/Agentic-attack-detection-datasets-questions-gaps.docx)) |
 | Public datasets | 10 downloaded to local disk, about 18 GB (not in git) |
-| Labeling AIR-DS-2026-001 (ARTEX vs Mizan Chain) | Guide written; labeling tool not built yet |
+| Labeling AIR-DS-2026-001 (ARTEX vs Mizan Chain) | Guide written; labeling tool built ([`Scripts/labeling/`](Scripts/labeling/)); no batches reviewed yet |
 | Azure cyber range | Provisioning script written ([`range.sh`](Scripts/range/azure/range.sh)) |
 
 ## Repository layout
@@ -20,6 +20,7 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 | [`Docs/Agentic-attack-detection-datasets-questions-gaps.docx`](Docs/Agentic-attack-detection-datasets-questions-gaps.docx) | **Start here.** Public datasets rated for fit, the research questions, gaps A–G, and conference targets. |
 | [`Docs/2605.21956v1.pdf`](Docs/2605.21956v1.pdf) | arXiv 2605.21956, *Detecting Offensive Cyber Agents: A Detection in Depth Approach* (May 2026) |
 | [`Docs/Cyber_Security_in_the_Age_of_Attack_Agents_A_Timel.pdf`](Docs/Cyber_Security_in_the_Age_of_Attack_Agents_A_Timel.pdf) | *Cyber Security in the Age of Attack Agents: A Timeline and Analysis of Agentic Offensive Frameworks, 2024 to 2026* (Dec 2026) |
+| [`Scripts/labeling/`](Scripts/labeling/) | `./labels`, the tool that proposes, reviews and exports labels for AIR-DS-2026-001 ([its README](Scripts/labeling/README.md)) |
 | [`Scripts/range/azure/`](Scripts/range/azure/) | `range.sh` plus per-VM setup files for the Azure cyber range |
 | `Scripts/range/azure.zip` | Zipped copy of `Scripts/range/azure/` |
 | `Scripts/DATA/` | Downloaded datasets, with their own README. Git-ignored, so local disk only. |

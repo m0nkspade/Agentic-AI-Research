@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Run the labeling tool with its own virtualenv: ./labels <command> [options]
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec "$here/.venv/bin/python" -m artex_labels "$@"

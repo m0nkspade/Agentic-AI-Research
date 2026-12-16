@@ -2,3 +2,5 @@ hosts/
 /Scripts/DATA/
 .DS_Store
 ~$*
+.venv/
+__pycache__/
