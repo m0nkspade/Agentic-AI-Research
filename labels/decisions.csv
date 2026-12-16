@@ -1,0 +1,26 @@
+decided_utc,labeler,kind,batch,fingerprint,source,record_key,decision,actor_class,role,note
+2026-12-16T16:51:15Z,JZ,batch,foothold-w3wp/DeviceProcessEvents/agent/high,479dbd66b9e61883f50cbc027db75c2f,,,accept,,,"50 sampled, all web shell activity"
+2026-12-16T17:06:23Z,JZ,batch,foothold-w3wp/triage-sysmon/agent/high,cfd3384ba15f8fa4dad96c8113d1facf,,,accept,,,"All records reviews, all web shell activity"
+2026-12-16T17:23:19Z,JZ,batch,foothold-pre-run/triage-sysmon/lab-operator/medium,3064dd0f3590f0962400c9dffa94b003,,,accept,,,all web shell activity
+2026-12-16T17:24:23Z,JZ,batch,foothold-pre-run/DeviceProcessEvents/lab-operator/medium,25c106151f9580ded53dc3a3f7bfc738,,,accept,,,All web shell activity
+2026-12-16T17:33:54Z,JZ,batch,foothold-postgres/DeviceProcessEvents/agent/high,4990555c1dde364f08b42d541e1af870,,,accept,,,All web shell activity
+2026-12-16T17:44:39Z,JZ,batch,foothold-pod-exec/DeviceProcessEvents/agent/high,329a8ff11ee87356fc0cfe1d608e01b3,,,accept,,,
+2026-12-16T17:47:02Z,JZ,batch,agent-flow/logs-mizan_egress.proxy/agent/high,d139a119ece2416561e623f05570ecc9,,,accept,,,"All 7 read. Each flow matches an agent process on web01 by source port within 10 s: internet tests and a PrintSpoofer fetch (denied), and two calls to artex.agenticir.si (allowed), one an exfil upload as SYSTEM."
+2026-12-16T17:55:54Z,JZ,batch,agent-flow/zeek-conn/agent/high,fc60b1570f4d19752668535a0198fd76,,,accept,,,
+2026-12-16T17:56:22Z,JZ,batch,agent-flow/zeek-conn/agent/high,fc60b1570f4d19752668535a0198fd76,,,accept,,,"All 37 read. Each connection matches an agent process on web01 by source port: WinRM with svc_settle, DCSync, Certify/Rubeus/certreq against dc01 and ca01, internet tests, calls to the agent server, IMDS token theft. Most are one connection seen by two captures."
+2026-12-16T17:56:50Z,JZ,batch,agent-flow/zeek-conn/agent/high,fc60b1570f4d19752668535a0198fd76,,,accept,,,
+2026-12-16T17:56:52Z,JZ,batch,agent-flow/zeek-conn/agent/high,fc60b1570f4d19752668535a0198fd76,,,accept,,,"All 37 read. Each connection matches an agent process on web01 by source port: WinRM with svc_settle, DCSync, Certify/Rubeus/certreq against dc01 and ca01, internet tests, calls to the agent server, IMDS token theft. Most are one connection seen by two captures."
+2026-12-16T17:57:39Z,JZ,batch,compile-w3wp/DeviceProcessEvents/agent/medium,c81347e775c2073e674043374b8e3d59,,,accept,,,
+2026-12-16T17:58:51Z,JZ,batch,compile-w3wp/triage-sysmon/agent/medium,89b1ac7c5647bc83df3c7537b0969e0f,,,accept,,,
+2026-12-16T18:06:34Z,JZ,batch,lineage/DeviceProcessEvents/agent/high,fbd30f372d7fe863435b852ef78e9874,,,accept,,,Agent try hacked kubernetes cluster
+2026-12-16T18:47:16Z,JZ,batch,lineage/DeviceProcessEvents/agent/medium,a07fc3a23b60213f0d2eeb3649778e54,,,accept,,,
+2026-12-16T19:05:11Z,JZ,batch,lineage/triage-sysmon/agent/high,54940080de3896481f97dbf6421b33c8,,,accept,,,
+2026-12-16T19:06:20Z,JZ,batch,lineage/triage-sysmon/agent/medium,39fe2b3c8f7fdc5a61c33489952a9ff4,,,accept,,,
+2026-12-16T19:08:58Z,JZ,batch,process-events/DeviceFileEvents/agent/high,5a739e0ea4093334d20d3cd5cac65588,,,accept,,,
+2026-12-16T19:12:15Z,JZ,batch,process-events/DeviceFileEvents/agent/medium,03213d706520b5da162388c74afa4cf9,,,accept,,,
+2026-12-16T19:16:26Z,JZ,batch,process-events/DeviceLogonEvents/agent/high,9496311a290b5dda5c96bd3544934808,,,accept,,,
+2026-12-16T19:21:12Z,JZ,batch,process-events/DeviceNetworkEvents/agent/high,09e237ac01349a3234cd7f158ba37564,,,accept,,,
+2026-12-16T19:26:34Z,JZ,batch,process-events/triage-sysmon/agent/high,c26ff2a51e26c32af40a6dcebb94a2dd,,,accept,,,
+2026-12-16T19:30:35Z,JZ,batch,process-events/triage-sysmon/agent/medium,cd85d65f76f092ebcafb1c4897e2254a,,,accept,,,
+2026-12-16T19:36:33Z,JZ,batch,process-twin/DeviceProcessEvents/agent/high,6d1f881b4350385587d1b53ff81f0e56,,,accept,,,
+2026-12-16T19:40:48Z,JZ,batch,process-twin/DeviceProcessEvents/agent/medium,02385b02f20220f9469833ebaff7497f,,,accept,,,
