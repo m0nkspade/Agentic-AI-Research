@@ -129,6 +129,7 @@ _LEAD = re.compile(r"""^(?:["'(\s]|--(?=\s)|set\s+[+-]e\s*;)+""")
 _SHELL = re.compile(r"""(?:\S*[\\/])?(sh|dash|bash|zsh|cmd|powershell|pwsh)(?:\.exe)?["']?(?=\s|$)""", re.I)
 _RUNFLAG = re.compile(r"^\s+(?:(?:-{1,2}|/)[\w:-]+\s+)*?(?:-c|/c|/k|-command)(?=\s|$)\s*", re.I)
 _TOKEN = re.compile(r"""[^\s"';|&()<>{}]+""")
+PROCESS_SOURCES = ("DeviceProcessEvents", "triage-sysmon", "SecurityEvent")   # where `cmd` is a command line
 SHAPE_CHARS = 72   # records whose shapes agree this far form one pattern
 
 
@@ -193,7 +194,7 @@ def _patterns(con, batch, n):
     for ts, host, acct, sip, dip, proc, parent, what, status, conf, ev in rows:
         for name, val in (("host", host), ("account", acct), ("source IP", sip), ("dest IP", dip),
                           ("process", (parent + " > " if parent else "") + proc if proc else None),
-                          ("runs", program(what) if proc and what else None),
+                          ("runs", program(what) if proc and what and b["source"] in PROCESS_SOURCES else None),
                           ("status", status), ("evidence", shape(mask(ev), numbers=False) if ev else None)):
             if val:
                 dims[name][str(val)] += 1
