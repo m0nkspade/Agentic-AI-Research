@@ -25,3 +25,7 @@ decided_utc,labeler,kind,batch,fingerprint,source,record_key,decision,actor_clas
 2026-12-16T19:36:33Z,JZ,batch,process-twin/DeviceProcessEvents/agent/high,6d1f881b4350385587d1b53ff81f0e56,,,accept,,,
 2026-12-16T19:40:48Z,JZ,batch,process-twin/DeviceProcessEvents/agent/medium,02385b02f20220f9469833ebaff7497f,,,accept,,,
 2026-12-16T19:41:22Z,JZ,batch,process-twin/triage-sysmon/agent/high,1c35899d0700a3f72fdc3f24b6a9f453,,,accept,,,
+2026-12-16T19:48:30Z,JZ,batch,script-block/triage-powershell/agent/high,57bf228d6f096e81a3b64ec4cacbac3f,,,accept,,,
+2026-12-16T19:48:41Z,JZ,batch,script-block/triage-powershell/agent/high,57bf228d6f096e81a3b64ec4cacbac3f,,,accept,,,"PowerShell logs written by agent PowerShell processes on web01, 19:39-19:57: WinRM test against dc01 with the stolen svc_settle credentials, an internet check, printer and spooler enumeration (Get-Printer loads PowerShell's printer module, which is logged as script blocks), and console-start events (40961)."
+2026-12-16T19:49:47Z,JZ,batch,process-twin/triage-sysmon/agent/medium,cdcd5b18d3e37e0d72df53c9ec0c9923,,,accept,,,
+2026-12-16T19:50:38Z,JZ,batch,script-block/triage-windows-powershell/agent/high,126e73f10fb52f9939949e40457a09fd,,,accept,,,
