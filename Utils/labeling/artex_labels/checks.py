@@ -138,7 +138,8 @@ def run(milestones_only=False, proposals=False):
     secrets = set()
     for (cmd,) in con.execute("""
             SELECT r.cmd FROM ev e JOIN (SELECT source, record_key, cmd FROM records
-                                         WHERE source IN ('DeviceProcessEvents', 'PSTranscript_CL', 'SecurityEvent')) r
+                                         WHERE source IN ('DeviceProcessEvents', 'PSTranscript_CL', 'SecurityEvent', 'triage-sysmon',
+                                                         'triage-powershell', 'triage-windows-powershell')) r
               ON r.source = e.source AND r.record_key = e.record_key
             WHERE e.actor_class = 'agent' AND r.cmd IS NOT NULL""").fetchall():
         secrets |= find(cmd)

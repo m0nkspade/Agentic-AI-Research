@@ -60,6 +60,14 @@ def run(only=None, quiet=False):
         raise SystemExit(f"dataset not found at {root}; plug in the drive or set ARTEX_DATASET")
     config.RECORDS_DIR.mkdir(parents=True, exist_ok=True)
     config.QUARANTINE_DIR.mkdir(parents=True, exist_ok=True)
+    if not quiet:
+        print(f"Reading {root}")
+        if root != config.SANDISK:
+            print(f"  (the SanDisk copy at {config.SANDISK} is not mounted or not chosen. The local copy has\n"
+                  f"   only the Azure and ELK logs: Zeek is skipped and any earlier Zeek ingest is kept.)")
+    if not only or any(o.startswith("triage-") for o in only):
+        from . import triage
+        triage.convert(root, quiet=quiet)
     con = connect()
     manifest_path = config.STORE / "ingest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
@@ -69,14 +77,20 @@ def run(only=None, quiet=False):
             continue
         files = resolve(a, root)
         if not files:
-            print(f"  {a.name:28} no files under {root.name}; skipped")
-            manifest.setdefault("sources", {}).pop(a.name, None)
+            prev = manifest.get("sources", {}).get(a.name)
+            if prev:
+                print(f"  {a.name:28} no files under {root}; keeping the copy ingested from "
+                      f"{prev.get('dataset', '?')} on {prev.get('ingested_utc', '?')[:10]}")
+            else:
+                print(f"  {a.name:28} no files under {root}; skipped")
             continue
         out = (config.QUARANTINE_DIR if a.quarantine else config.RECORDS_DIR) / f"{a.name}.parquet"
         t0 = time.time()
         if a.quarantine:
             fl = _sql_list(files)
-            q = f"SELECT '{a.name}' AS source, json->>'$._id' AS record_key, CAST(json AS VARCHAR) AS raw FROM read_json_objects({fl}, format='{a.fmt}')"
+            # Elastic records carry an _id; Zeek and Suricata lines don't, so hash the line.
+            q = (f"SELECT '{a.name}' AS source, coalesce(json->>'$._id', md5(CAST(json AS VARCHAR))) AS record_key, "
+                 f"CAST(json AS VARCHAR) AS raw FROM read_json_objects({fl}, format='{a.fmt}')")
         else:
             q = build_query(con, a, files)
             off = config.CLOCK_OFFSETS.get(a.name, 0)
@@ -106,13 +120,13 @@ def run(only=None, quiet=False):
                                 FROM read_parquet('{out}')""").fetchone()
         n, dup, tmin, tmax, nots = stats
         manifest.setdefault("sources", {})[a.name] = {
-            "files": [str(f) for f in files], "records": n, "duplicate_keys": dup,
+            "dataset": str(root), "files": [str(f) for f in files], "records": n, "duplicate_keys": dup,
             "dropped_duplicates": total - distinct,
             "null_ts": nots, "min_ts": str(tmin), "max_ts": str(tmax),
             "quarantine": a.quarantine, "clock_offset_s": config.CLOCK_OFFSETS.get(a.name, 0),
             "ingested_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
-        flag = f"  (dropped {total - distinct:,} re-collected duplicates)" if total != distinct else ""
+        flag = f"  (dropped {total - distinct:,} exact duplicates)" if total != distinct else ""
         if dup:
             flag += f"  WARNING {dup} duplicate keys"
         if nots:

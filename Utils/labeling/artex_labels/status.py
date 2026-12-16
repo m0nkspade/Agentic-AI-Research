@@ -14,7 +14,10 @@ def run():
     srcs = info.get("sources", {})
     q = sum(1 for v in srcs.values() if v.get("quarantine"))
     total = sum(v.get("records", 0) for v in srcs.values() if not v.get("quarantine"))
-    print(f"Dataset   {info.get('dataset', config.dataset_root())}")
+    used = sorted({v.get("dataset", info.get("dataset", "?")) for v in srcs.values()})
+    print("Dataset   " + "\n          ".join(used))
+    if config.dataset_root() == config.SANDISK and any(u != str(config.SANDISK) for u in used):
+        print("          (the SanDisk is mounted now: ./labels ingest to read everything from it)")
     print(f"Ingested  {len(srcs) - q} sources, {total:,} records, plus {q} quarantined ({config.STORE})")
     con = store.connect()
     if store.table_exists(con, "proposals"):

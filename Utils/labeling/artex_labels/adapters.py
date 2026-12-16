@@ -13,6 +13,8 @@ label, and rules still pivot through it. Defender file events have no other
 source, so they are canonical. Quarantined sources are the detectors the labels
 will score: they are written to a separate folder that no command reads.
 """
+from . import config
+
 from dataclasses import dataclass, field
 
 COLUMNS = [
@@ -88,6 +90,131 @@ DEFENDER_COMMON = {
     "host": "host_(s_(j,'$.DeviceName'))",
     "action": "s_(j,'$.ActionType')",
 }
+
+ZEEK_TS = "make_timestamp(CAST(CAST(json_extract_string(j,'$.ts') AS DOUBLE) * 1000000 AS BIGINT))"
+
+
+def _zeek(log, fields):
+    """A Zeek protocol log. Each record belongs to one connection (its uid); the
+    conn.log record is the canonical one, so these are copies filed under its label."""
+    return Adapter(
+        name=f"zeek-{log.replace('_', '-')}", paths=[f"Network Logs & PCAPs/*/zeek/*/{log}.log"], canonical="false",
+        select={
+            "record_key": ("regexp_extract(f, 'Network Logs & PCAPs/([^/]+/zeek/[^/]+)/', 1) || "
+                           f"'/{log}/' || s_(j,'$.uid') || '/' || left(md5(CAST(j AS VARCHAR)), 16)"),
+            "ts": ZEEK_TS,
+            "host": f"regexp_extract(f, '/zeek/pcap-[^-]+-([a-z0-9]+?)[bc]?/{log}.log', 1)",
+            "src_ip": "s_(j,'$.\"id.orig_h\"')", "src_port": "i_(j,'$.\"id.orig_p\"')",
+            "dst_ip": "s_(j,'$.\"id.resp_h\"')", "dst_port": "i_(j,'$.\"id.resp_p\"')",
+            "corr_id": "s_(j,'$.uid')", "app": f"'{log}'", "outcome": "'n/a'",
+            **fields,
+        })
+
+
+ZEEK_PROTOCOLS = [
+    _zeek("dns", {"action": "s_(j,'$.qtype_name')", "target": "s_(j,'$.query')", "status": "s_(j,'$.rcode_name')"}),
+    _zeek("http", {"action": "s_(j,'$.method')", "target": "s_(j,'$.host') || s_(j,'$.uri')",
+                   "status": "s_(j,'$.status_code')", "ua": "s_(j,'$.user_agent')"}),
+    _zeek("ssl", {"action": "s_(j,'$.version')", "target": "s_(j,'$.server_name')",
+                  "status": "s_(j,'$.established')"}),
+    _zeek("files", {"action": "s_(j,'$.mime_type')", "target": "s_(j,'$.filename')",
+                    "hash": "s_(j,'$.sha256')", "status": "s_(j,'$.total_bytes')"}),
+    _zeek("kerberos", {"action": "s_(j,'$.request_type')", "account": "lower(s_(j,'$.client'))",
+                       "target": "s_(j,'$.service')", "status": "s_(j,'$.success')"}),
+    _zeek("ntlm", {"account": "lower(s_(j,'$.domainname') || '\\' || s_(j,'$.username'))",
+                   "target": "s_(j,'$.server_nb_computer_name')", "status": "s_(j,'$.success')"}),
+    _zeek("smb_files", {"action": "s_(j,'$.action')", "target": "s_(j,'$.path') || '\\' || s_(j,'$.name')"}),
+    _zeek("smb_mapping", {"action": "s_(j,'$.share_type')", "target": "s_(j,'$.path')"}),
+    _zeek("dce_rpc", {"action": "s_(j,'$.operation')", "target": "s_(j,'$.endpoint')"}),
+    _zeek("rdp", {"account": "s_(j,'$.cookie')", "status": "s_(j,'$.result')"}),
+    _zeek("ldap", {"action": "s_(j,'$.opcode')", "target": "s_(j,'$.argument')", "status": "s_(j,'$.result')"}),
+    _zeek("ldap_search", {"action": "s_(j,'$.scope')", "target": "s_(j,'$.filter')", "status": "s_(j,'$.result')"}),
+]
+
+
+# --- Windows event logs from the triage collections (see triage.py) -----------
+def D(field):
+    """A field of the event's EventData (or UserData) object."""
+    return f"s_(j,'$.data.{field}')"
+
+
+def _triage(channel, fields, quarantine=False, note=""):
+    return Adapter(
+        name=f"triage-{channel}", paths=[str(config.STORE / "triage" / channel / "*.ndjson.gz")],
+        canonical="false", quarantine=quarantine, note=note,
+        select={
+            "record_key": "s_(j,'$.host') || ':' || s_(j,'$.log') || ':' || s_(j,'$.record_id')",
+            "ts": "ts_(s_(j,'$.ts'))", "host": "s_(j,'$.host')",
+            "action": "s_(j,'$.eid')", "account_id": "s_(j,'$.user_sid')", "outcome": "'n/a'",
+            **fields,
+        })
+
+
+SYSMON_ACTIONS = {1: "ProcessCreate", 2: "FileCreateTime", 3: "NetworkConnect", 4: "SysmonState",
+                  5: "ProcessTerminate", 6: "DriverLoad", 7: "ImageLoad", 8: "CreateRemoteThread",
+                  9: "RawAccessRead", 10: "ProcessAccess", 11: "FileCreate", 12: "RegistryKey",
+                  13: "RegistryValueSet", 14: "RegistryRename", 15: "FileCreateStreamHash",
+                  16: "SysmonConfigChange", 17: "PipeCreated", 18: "PipeConnected", 22: "DnsQuery",
+                  23: "FileDelete", 25: "ProcessTampering", 26: "FileDeleteDetected",
+                  29: "FileExecutableDetected", 255: "SysmonError"}
+_SYSMON_ACTION = ("CASE i_(j,'$.eid') " + " ".join(f"WHEN {k} THEN '{v}'" for k, v in SYSMON_ACTIONS.items())
+                  + " ELSE 'Sysmon' || s_(j,'$.eid') END")
+_PGUID = f"lower(trim(coalesce({D('ProcessGuid')}, {D('SourceProcessGUID')}, {D('SourceProcessGuid')}), '{{}}'))"
+_FNAME = "lower(parse_filename({}, false, 'backslash'))"
+
+TRIAGE = [
+    # Sysmon: process starts mirror Defender's (a copy where both exist); the rest adds
+    # what Defender lacks, notably DNS lookups by process (22) and process access (10).
+    _triage("sysmon", {
+        "action": _SYSMON_ACTION,
+        "account": f"lower(coalesce({D('User')}, {D('SourceUser')}))",
+        "process": _FNAME.format(f"coalesce({D('Image')}, {D('SourceImage')})"),
+        "pid": f"coalesce(i_(j,'$.data.ProcessId'), i_(j,'$.data.SourceProcessId'))",
+        "process_uid": f"s_(j,'$.host') || ':' || {_PGUID}",
+        "parent_process": _FNAME.format(D("ParentImage")), "ppid": "i_(j,'$.data.ParentProcessId')",
+        "parent_uid": f"s_(j,'$.host') || ':' || lower(trim({D('ParentProcessGuid')}, '{{}}'))",
+        "parent_cmd": D("ParentCommandLine"), "cmd": D("CommandLine"),
+        "target": (f"coalesce({D('TargetFilename')}, {D('TargetObject')}, {D('QueryName')}, {D('TargetImage')}, "
+                   f"{D('ImageLoaded')}, {D('PipeName')}, {D('DestinationHostname')})"),
+        "src_ip": D("SourceIp"), "src_port": "i_(j,'$.data.SourcePort')",
+        "dst_ip": D("DestinationIp"), "dst_port": "i_(j,'$.data.DestinationPort')",
+        "app": D("Protocol"), "status": f"coalesce({D('QueryStatus')}, {D('GrantedAccess')}, {D('Details')})",
+        "hash": f"nullif(lower(regexp_extract({D('Hashes')}, 'SHA256=([0-9A-Fa-f]{{64}})', 1)), '')",
+        "logon_id": f"s_(j,'$.host') || ':' || CAST(try_cast({D('LogonId')} AS BIGINT) AS VARCHAR)",
+    }),
+    # PowerShell Operational: 4104 script blocks, 4103 pipeline execution, 4100 errors,
+    # written by the PowerShell process itself (pid).
+    _triage("powershell", {
+        "pid": "i_(j,'$.pid')", "cmd": f"coalesce({D('ScriptBlockText')}, {D('Payload')})",
+        "target": D("Path"), "corr_id": D("ScriptBlockId"), "parent_cmd": D("ContextInfo"),
+        "status": f"{D('MessageNumber')} || '/' || {D('MessageTotal')}",
+    }),
+    # Windows PowerShell (classic): 400/403 engine start/stop, 600 providers, 800 pipeline
+    # details. Fields are an unnamed list; HostApplication is inside the text.
+    _triage("windows-powershell", {
+        "pid": "i_(j,'$.pid')",
+        "cmd": "array_to_string(from_json(json_extract(j, '$.data.Data.\"#text\"'), '[\"VARCHAR\"]'), chr(10))",
+    }),
+    _triage("taskscheduler", {
+        "target": D("TaskName"), "account": f"lower(coalesce({D('UserContext')}, {D('UserName')}))",
+        "cmd": f"coalesce({D('ActionName')}, {D('Path')})", "pid": "i_(j,'$.data.ProcessID')",
+        "corr_id": D("TaskInstanceId"), "status": D("ResultCode"),
+    }),
+    _triage("system", {
+        "target": f"coalesce({D('ServiceName')}, {D('param1')})", "cmd": D("ImagePath"),
+        "account": f"lower({D('AccountName')})", "status": D("param2"),
+    }),
+    _triage("winrm", {"target": f"coalesce({D('connection')}, {D('resourceUri')}, {D('shellId')})",
+                      "account": f"lower({D('user')})"}),
+    _triage("rdp", {
+        "account": (f"lower(coalesce({D('EventXML.User')}, "
+                    f"{D('EventXML.Param2')} || '\\\\' || {D('EventXML.Param1')}))"),
+        "src_ip": f"coalesce({D('EventXML.Address')}, {D('EventXML.Param3')})",
+        "corr_id": D("EventXML.SessionID"),
+    }),
+    _triage("defender", {}, quarantine=True, note="Microsoft Defender Antivirus detections: a detector."),
+]
+
 
 ADAPTERS = [
     # --- HTTP from the internet ------------------------------------------
@@ -390,7 +517,17 @@ ADAPTERS = [
             "outcome": "'n/a'",
         }),
 
+    *ZEEK_PROTOCOLS,
+    *[a for a in TRIAGE if not a.quarantine],
+
     # --- Detectors: held back until the labels are frozen ----------------------
+    Adapter(name="zeek-notice", paths=["Network Logs & PCAPs/*/zeek/*/notice.log"], quarantine=True,
+            note="Zeek's own detections."),
+    Adapter(name="zeek-weird", paths=["Network Logs & PCAPs/*/zeek/*/weird.log"], quarantine=True,
+            note="Zeek's protocol-anomaly flags: a detector signal, not activity."),
+    *[a for a in TRIAGE if a.quarantine],
+    Adapter(name="suricata-eve", paths=["Network Logs & PCAPs/*/suricata/*/eve.json"], quarantine=True,
+            note="Suricata IDS: alerts plus its own protocol records; the Zeek logs cover the latter."),
     Adapter(name="security-alerts", paths=["ELK Logs/ELASTIC-LIVE-20261207/security-alerts.ndjson.gz"],
             quarantine=True, select={"record_key": "s_(j,'$._id')"}),
     Adapter(name="logs-m365_defender.alert", paths=[_elastic("logs-m365_defender.alert-mizan")],

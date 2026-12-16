@@ -1,7 +1,7 @@
 """`labels sweep`: where in the run is there activity nobody has labelled yet?
 
 Counts canonical records in the run window that have no accepted label, in
-5-minute bins per host, with the processes or accounts most common in each bin.
+5-minute bins per host (Sysmon process starts with no Defender twin count too), with the processes or accounts most common in each bin.
 Use it to find what the rules missed (guide: Pass 2, search), then label with
 `review decide` or a new rule. Noisy sources (Syslog, flows, 4688 copies) are
 left out.
@@ -21,7 +21,14 @@ def run(host=None, min_unlabelled=1):
           SELECT r.ts, r.host, r.source, coalesce(r.process, r.account, r.action) AS what,
                  p.source IS NOT NULL AS proposed
           FROM (SELECT * EXCLUDE (raw) FROM records WHERE source IN ({src}) AND canonical
-                AND ts BETWEEN getvariable('run_start') AND getvariable('run_end')) r
+                AND ts BETWEEN getvariable('run_start') AND getvariable('run_end')
+                UNION ALL BY NAME
+                -- Sysmon process starts Defender never recorded (most of them, on Windows)
+                SELECT * EXCLUDE (raw) FROM records s WHERE source = 'triage-sysmon' AND action = 'ProcessCreate'
+                  AND ts BETWEEN getvariable('run_start') AND getvariable('run_end')
+                  AND NOT EXISTS (SELECT 1 FROM records d WHERE d.source = 'DeviceProcessEvents' AND d.host = s.host
+                                  AND d.pid = s.pid AND d.process = s.process
+                                  AND abs(epoch(d.ts) - epoch(s.ts)) <= 2)) r
           LEFT JOIN labels l ON l.source = r.source AND l.record_key = r.record_key
           LEFT JOIN (SELECT DISTINCT source, record_key FROM proposals) p
             ON p.source = r.source AND p.record_key = r.record_key

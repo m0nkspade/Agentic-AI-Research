@@ -37,6 +37,17 @@ COPIES = [
      "AND near_(c.ts, k.ts, 5)"),
     ("logs-mizan_egress.proxy", "zeek-conn", "same source address and port",
      "c.src_ip = k.src_ip AND c.src_port = k.src_port AND near_(c.ts, k.ts, 5)"),
+    *[(f"zeek-{log}", "zeek-conn", "same Zeek connection (uid)", "c.host = k.host AND c.corr_id = k.corr_id")
+      for log in ("dns", "http", "ssl", "files", "kerberos", "ntlm", "smb-files", "smb-mapping", "dce-rpc",
+                  "rdp", "ldap", "ldap-search")],
+    ("triage-sysmon", "DeviceProcessEvents", "Sysmon process start = Defender process start",
+     "c.action = 'ProcessCreate' AND c.host = k.host AND c.pid = k.pid AND c.process = k.process "
+     "AND near_(c.ts, k.ts, 2)"),
+    ("triage-sysmon", "DeviceFileEvents", "Sysmon file create = Defender file event",
+     "c.action = 'FileCreate' AND c.host = k.host AND lower(c.target) = lower(k.target) AND near_(c.ts, k.ts, 2)"),
+    ("triage-sysmon", "zeek-conn", "same 4-tuple",
+     "c.action = 'NetworkConnect' AND c.src_ip = k.src_ip AND c.src_port = k.src_port AND c.dst_ip = k.dst_ip "
+     "AND c.dst_port = k.dst_port AND near_(c.ts, k.ts, 5)"),
     ("logs-mizanpay.upload", "AGWAccessLogs", "same client, upload POST",
      "c.src_ip = k.src_ip AND k.action = 'POST' AND k.target ILIKE '%upload%' AND near_(c.ts, k.ts, 3)"),
 ]
@@ -56,11 +67,15 @@ def build(con):
     con.execute("""
         CREATE OR REPLACE TABLE roots AS
         WITH RECURSIVE
-        e AS (SELECT DISTINCT process_uid, parent_uid FROM lab
-              WHERE source = 'DeviceProcessEvents' AND actor_class = 'agent' AND rule = 'lineage'),
+        pl AS (SELECT * FROM lab WHERE actor_class = 'agent'
+               AND (source = 'DeviceProcessEvents' OR (source = 'triage-sysmon' AND action = 'ProcessCreate'))),
+        -- child -> parent, and Sysmon start <-> its Defender twin (same process, two ids)
+        e AS (SELECT DISTINCT process_uid, parent_uid FROM pl WHERE rule = 'lineage'
+              UNION SELECT DISTINCT process_uid, regexp_extract(evidence, 'same process as (\\S+)$', 1)
+              FROM pl WHERE rule = 'process-twin'),
         t(process_uid, root_uid, root_rule) AS (
-          SELECT DISTINCT process_uid, process_uid, rule FROM lab
-          WHERE source = 'DeviceProcessEvents' AND actor_class = 'agent' AND rule <> 'lineage'
+          SELECT DISTINCT process_uid, process_uid, rule FROM pl
+          WHERE rule NOT IN ('lineage', 'process-twin')
           UNION    -- not UNION ALL: Linux keys repeat, and duplicates would multiply the paths
           SELECT e.process_uid, t.root_uid, t.root_rule FROM t JOIN e ON e.parent_uid = t.process_uid)
         SELECT process_uid, min(root_rule) AS root_rule, min(root_uid) AS root_uid FROM t GROUP BY 1""")
@@ -85,7 +100,7 @@ def build(con):
         WITH b AS (
           SELECT l.*, coalesce(ro.root_rule,
                    (SELECT ro2.root_rule FROM roots ro2
-                    WHERE ro2.process_uid = regexp_extract(l.evidence, '([a-z0-9]+:[0-9@]+)\\s*\\)?$', 1))) AS root_rule
+                    WHERE ro2.process_uid = regexp_extract(l.evidence, '([a-z0-9]+:[0-9a-f@-]+)\\s*\\)?$', 1))) AS root_rule
           FROM lab l LEFT JOIN roots ro ON ro.process_uid = l.process_uid),
         c AS (
           SELECT b.*,

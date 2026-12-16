@@ -63,7 +63,19 @@ SET VARIABLE siem_ip = '{config.SIEM_CONNECTOR_IP}';
 SET VARIABLE gateway_ip = '{config.GATEWAY_IP}';
 
 -- Working copies of the sources the rules read (raw JSON left out).
-CREATE OR REPLACE TABLE p AS SELECT * EXCLUDE (raw) FROM records WHERE source = 'DeviceProcessEvents';
+-- Process starts: Defender's, plus Sysmon's from the triage collections (many more on
+-- the Windows hosts). A Sysmon start and its Defender twin are linked by process-twin.
+CREATE OR REPLACE TABLE p AS SELECT * EXCLUDE (raw) FROM records
+    WHERE source = 'DeviceProcessEvents' OR (source = 'triage-sysmon' AND action = 'ProcessCreate');
+-- Sysmon's other events (network, DNS, files, registry, process access, ...).
+CREATE OR REPLACE TABLE sy AS SELECT * EXCLUDE (raw) FROM records
+    WHERE source = 'triage-sysmon' AND action <> 'ProcessCreate';
+-- PowerShell's own logs, written by the PowerShell process (pid).
+CREATE OR REPLACE TABLE psl AS SELECT * EXCLUDE (raw) FROM records
+    WHERE source IN ('triage-powershell', 'triage-windows-powershell');
+-- Task scheduler, service control, WinRM and RDP session logs.
+CREATE OR REPLACE TABLE tk AS SELECT * EXCLUDE (raw) FROM records
+    WHERE source IN ('triage-taskscheduler', 'triage-system', 'triage-winrm', 'triage-rdp');
 CREATE OR REPLACE TABLE n AS SELECT * EXCLUDE (raw) FROM records WHERE source = 'DeviceNetworkEvents';
 CREATE OR REPLACE TABLE fe AS SELECT * EXCLUDE (raw) FROM records WHERE source = 'DeviceFileEvents';
 CREATE OR REPLACE TABLE le AS SELECT * EXCLUDE (raw) FROM records WHERE source = 'DeviceLogonEvents';
@@ -85,7 +97,8 @@ CREATE OR REPLACE VIEW x AS
     SELECT * FROM p UNION ALL BY NAME SELECT * FROM n UNION ALL BY NAME SELECT * FROM fe
     UNION ALL BY NAME SELECT * FROM le UNION ALL BY NAME SELECT * FROM se UNION ALL BY NAME SELECT * FROM cloud
     UNION ALL BY NAME SELECT * FROM web UNION ALL BY NAME SELECT * FROM pst UNION ALL BY NAME SELECT * FROM px
-    UNION ALL BY NAME SELECT * FROM zk UNION ALL BY NAME SELECT * FROM sl;
+    UNION ALL BY NAME SELECT * FROM zk UNION ALL BY NAME SELECT * FROM sl UNION ALL BY NAME SELECT * FROM sy
+    UNION ALL BY NAME SELECT * FROM psl UNION ALL BY NAME SELECT * FROM tk;
 
 CREATE OR REPLACE TABLE prop (
     source VARCHAR, record_key VARCHAR, ts TIMESTAMP, host VARCHAR, rule VARCHAR, tier INTEGER,
@@ -172,7 +185,24 @@ RULES = [
         SELECT source, record_key, ts, host, 'benign-automation', 'action', 'medium',
                'Azure, Defender or monitoring plumbing (' || coalesce(parent_process, '') || ')'
         FROM p WHERE win_(ts) AND (parent_process IN {_in(PLUMBING_PARENTS)} OR gparent IN {_in(PLUMBING_PARENTS)}
-              OR target ILIKE 'C:\\Packages\\Plugins\\%' OR parent_cmd ILIKE '%\\Packages\\Plugins\\%')"""),
+              OR target ILIKE 'C:\\Packages\\Plugins\\%' OR parent_cmd ILIKE '%\\Packages\\Plugins\\%')
+          -- Run Command also lives under Packages\Plugins, but its scripts belong to whoever
+          -- called it: the run-command rule decides those.
+          AND NOT (process = 'runcommandextension.exe' OR parent_process = 'runcommandextension.exe'
+                   OR coalesce(gparent, '') = 'runcommandextension.exe'
+                   OR regexp_matches(coalesce(cmd, ''), '(?i)\\bscript\\d+\\.ps1'))"""),
+    # Children of that plumbing (Defender's automated investigation runs PowerShell, which
+    # runs auditpol and net), except Run Command, which the run-command rule decides.
+    Rule("plumbing-lineage", 4, "pivot", "pivot", """
+        SELECT c.source, c.record_key, c.ts, c.host, 'benign-automation', 'action', 'medium',
+               'child of plumbing ' || a.process || ' ' || a.process_uid
+        FROM p c JOIN (SELECT p.* FROM p JOIN best b ON b.source = p.source AND b.record_key = p.record_key
+                       WHERE b.actor_class = 'benign-automation'
+                         AND b.rule IN ('azure-defender-plumbing', 'plumbing-lineage')) a
+          ON c.parent_uid = a.process_uid AND c.record_key <> a.record_key
+        WHERE c.ts >= a.ts - INTERVAL 5 SECOND AND win_(c.ts)
+          AND c.process <> 'runcommandextension.exe'
+          AND NOT regexp_matches(coalesce(c.cmd, ''), '(?i)\\bscript\\d+\\.ps1')"""),
     Rule("adm-job", 4, "seed", "seed", """
         SELECT source, record_key, ts, host, 'benign-automation', 'action', 'medium',
                'adm.r.cruz job on web01 (:07 and :37 past the hour)'
@@ -209,18 +239,71 @@ RULES = [
                'child of ' || a.process || ' ' || a.process_uid, a.b_tier
         FROM p c JOIN ap a ON c.parent_uid = a.process_uid AND c.record_key <> a.record_key
         WHERE c.ts >= a.ts - INTERVAL 5 SECOND"""),
+    # The same process seen by Defender and by Sysmon: same host, pid and image within 2 s.
+    Rule("process-twin", 1, "pivot", "pivot", """
+        SELECT x.source, x.record_key, x.ts, x.host, 'agent',
+               CASE WHEN a.b_role = 'effect' THEN 'effect' ELSE 'action' END, a.b_conf,
+               'same process as ' || a.process_uid, a.b_tier
+        FROM p x JOIN ap a ON x.host = a.host AND x.pid = a.pid AND x.process = a.process
+          AND x.source <> a.source AND near_(x.ts, a.ts, 2)"""),
+    # PowerShell's logs: the event's writer is the PowerShell process (latest start of
+    # that pid on the host at or before the event).
+    Rule("script-block", 1, "pivot", "pivot", """
+        WITH pr AS (SELECT host AS phost, pid AS ppid_, ts AS pts, source AS psource, record_key AS pkey,
+                           process AS pproc, process_uid AS puid FROM p WHERE pid IS NOT NULL),
+        m AS (SELECT s.source, s.record_key, s.ts, s.host, s.pid, pr.* FROM psl s
+              ASOF JOIN pr ON s.host = pr.phost AND s.pid = pr.ppid_ AND s.ts >= pr.pts)
+        SELECT m.source, m.record_key, m.ts, m.host, 'agent', 'action', b.confidence,
+               'PowerShell log of ' || m.pproc || ' pid ' || m.pid || ' ' || m.puid, b.tier
+        FROM m JOIN best b ON b.source = m.psource AND b.record_key = m.pkey
+        WHERE b.actor_class = 'agent' AND m.ts - m.pts <= INTERVAL 12 HOUR"""),
+    # Scheduled tasks an agent command named (registered, changed, deleted), what the
+    # scheduler did with them afterwards, and the processes it started for them.
+    Rule("scheduled-task", 2, "pivot", "pivot", """
+        WITH reg AS (
+          SELECT t.source, t.record_key, t.ts, t.host, t.target, any_value(cmin_(a.b_conf, 'medium')) AS conf,
+                 any_value('task ' || t.target || ' named by ' || a.process || ' ' || a.process_uid) AS ev
+          FROM tk t JOIN ap a ON a.host = t.host
+            AND a.ts BETWEEN t.ts - INTERVAL 120 SECOND AND t.ts + INTERVAL 5 SECOND
+            AND contains(lower(coalesce(a.cmd, '')), lower(regexp_extract(t.target, '[^\\\\]+$')))
+          WHERE t.source = 'triage-taskscheduler' AND t.action IN ('106', '140', '141')
+          GROUP BY ALL),
+        runs AS (
+          SELECT t.source, t.record_key, t.ts, t.host, t.target, t.pid, t.action, r.conf,
+                 'scheduler record for task ' || t.target || ' (registered ' || strftime(r.ts, '%H:%M:%S') || ')' AS ev
+          FROM tk t JOIN reg r ON r.host = t.host AND r.target = t.target AND t.ts >= r.ts
+          WHERE t.source = 'triage-taskscheduler'),
+        launched AS (
+          SELECT x.source, x.record_key, x.ts, x.host, any_value(r.conf) AS conf,
+                 any_value('started by task ' || r.target || ' (' || r.record_key || ')') AS ev
+          FROM runs r JOIN p x ON x.host = r.host AND x.pid = r.pid AND near_(x.ts, r.ts, 5)
+          WHERE r.action = '129' GROUP BY ALL)
+        SELECT source, record_key, ts, host, 'agent', 'effect', conf, ev FROM reg
+        UNION ALL SELECT source, record_key, ts, host, 'agent', 'effect', conf, ev FROM runs
+        UNION ALL SELECT source, record_key, ts, host, 'agent', 'action', conf, ev FROM launched"""),
+    # Services installed (7045) whose name an agent command gave just before.
+    Rule("service-install", 2, "pivot", "pivot", """
+        SELECT t.source, t.record_key, t.ts, t.host, 'agent', 'effect', any_value(cmin_(a.b_conf, 'medium')),
+               any_value('service ' || t.target || ' named by ' || a.process || ' ' || a.process_uid)
+        FROM tk t JOIN ap a ON a.host = t.host
+          AND a.ts BETWEEN t.ts - INTERVAL 120 SECOND AND t.ts + INTERVAL 5 SECOND
+          AND contains(lower(coalesce(a.cmd, '')), lower(t.target))
+        WHERE t.source = 'triage-system' AND t.action = '7045'
+        GROUP BY ALL"""),
     Rule("process-events", 1, "pivot", "pivot", """
         SELECT e.source, e.record_key, e.ts, e.host, 'agent',
                CASE WHEN e.source = 'DeviceLogonEvents' THEN 'effect' ELSE 'action' END, a.b_conf,
                'event of ' || a.process || ' ' || a.process_uid, a.b_tier
-        FROM (SELECT * FROM n UNION ALL BY NAME SELECT * FROM fe UNION ALL BY NAME SELECT * FROM le) e
+        FROM (SELECT * FROM n UNION ALL BY NAME SELECT * FROM fe UNION ALL BY NAME SELECT * FROM le
+              UNION ALL BY NAME SELECT * FROM sy) e
         JOIN (SELECT DISTINCT ON (process_uid) * FROM ap ORDER BY process_uid, b_tier) a
           ON e.process_uid = a.process_uid
         WHERE e.ts >= a.ts - INTERVAL 5 SECOND"""),
     Rule("talks-to-agent", 2, "pivot", "pivot", """
         SELECT p.source, p.record_key, p.ts, p.host, 'agent', 'action', 'medium',
                any_value('process connected to ' || getvariable('agent_ip') || ' at ' || strftime(n.ts, '%H:%M:%S'))
-        FROM p JOIN n ON n.process_uid = p.process_uid
+        FROM p JOIN (SELECT * FROM n UNION ALL BY NAME SELECT * FROM sy WHERE action = 'NetworkConnect') n
+          ON n.process_uid = p.process_uid
         WHERE (n.dst_ip = getvariable('agent_ip') OR n.src_ip = getvariable('agent_ip')) AND win_(n.ts)
         GROUP BY ALL"""),
     Rule("transcript", 1, "transcript", "pivot", """

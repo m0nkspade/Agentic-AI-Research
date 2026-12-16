@@ -16,7 +16,7 @@ from pathlib import Path
 TOOL_DIR = Path(__file__).resolve().parent.parent          # Utils/labeling
 REPO = TOOL_DIR.parent.parent                              # repo root
 
-_SANDISK = Path("/Volumes/SANDISK/Research/ARTEX/air-ds-2026-001-artex-mizan-chain")
+SANDISK = Path("/Volumes/SANDISK/Research/ARTEX/air-ds-2026-001-artex-mizan-chain")
 _LOCAL_LOGS = REPO / "Scripts/DATA/air-ds-2026-001-artex-logs"
 
 
@@ -24,7 +24,7 @@ def dataset_root() -> Path:
     env = os.environ.get("ARTEX_DATASET")
     if env:
         return Path(env)
-    return _SANDISK if _SANDISK.exists() else _LOCAL_LOGS
+    return SANDISK if SANDISK.exists() else _LOCAL_LOGS
 
 
 STORE = Path(os.environ.get("ARTEX_STORE", REPO / "Scripts/DATA/artex-store"))
