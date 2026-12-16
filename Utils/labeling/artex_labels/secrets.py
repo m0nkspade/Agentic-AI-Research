@@ -41,12 +41,14 @@ PATTERNS = [
     re.compile(r"""(?i)\bpassword(?:\s+is)?\s*:\s+["']?([^\s"',;]+)"""),
     # an e-mail address followed by a quoted password: ROPC 'user@corp.com' '<pw>'
     re.compile(r"""['"][\w.+-]+@[\w.-]+\.\w+['"]\s*,?\s*['"](?=[^'"]*\d)(?=[^'"]*[A-Za-z])([^'"\s]+)['"]"""),
+    # JSON settings: "Password": "<pw>", "ClientSecret": "<s>", also with escaped quotes (\"Password\": \"<pw>\")
+    re.compile(r'(?i)\\*"[\w.-]*(?:password|passwd|pwd|secret|apikey|api_key|accesstoken|refreshtoken)\\*"\s*:\s*\\*"([^"\\]+)'),
     # a flag whose name the dataset already starred out (-P********** <pw>)
     re.compile(r"(?:^|\s)-[A-Za-z]*\*{3,}\s+([^\s*]+)"),
     # any flag naming a token, password, secret or API key: -EnrollmentToken <v>,
     # --enrollment-token <v>, -DbPassword <v>, --client-secret=<v>
     re.compile(r"""(?i)(?:^|\s)-{1,2}[a-z-]*(?:token|password|passwd|secret|apikey|api-key)\s*[ =:]\s*["']?([^\s"']+)"""),
-    re.compile(r"(?i)\b(?:PGPASSWORD|password|passwd|pwd|client_secret|secret|token|apikey|api_key)=[\"']?([^\s&;\"']+)"),
+    re.compile(r"(?i)(?:\b|_)(?:PGPASSWORD|password|passwd|pwd|client_secret|secret|token|apikey|api_key)=[\"']?([^\s&;\"']+)"),
     re.compile(r"(?i)curl\b[^|]*?(?:\s|%20)-u(?:\s|%20)+[\"']*[^:\s\"']+:([^\s\"']+)"),   # also URL-encoded
     re.compile(r"(?i)Bearer\s+([A-Za-z0-9._\-]{20,})"),
     re.compile(r"""[a-zA-Z][a-zA-Z0-9+.-]*://[^/\s:@'"]+:([^@\s'"/]+)@"""),         # scheme://user:<pw>@host

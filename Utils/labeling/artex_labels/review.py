@@ -181,6 +181,46 @@ def program(cmd):
     return re.split(r"[\\/]", tok.group(0))[-1].lower() if tok else ""
 
 
+# Evidence that names the agent process behind a record which is not itself a command:
+# a logon (net-logon), a network flow (agent-flow) or a Sysmon/Defender event (process-events).
+_LINKED = re.compile(r"^(?:logon on \S+ from|flow of|event of) \S+ (\S+:\S+)$")
+
+
+def _behind(con, linked, tf, n):
+    """The commands of the agent processes the evidence names, grouped by shape and
+    counted by the records that point at them."""
+    uids = sorted({u for _, u in linked})
+    cmds = dict(con.execute("""
+        SELECT process_uid, any_value(cmd) FROM records
+        WHERE (source = 'DeviceProcessEvents' OR (source = 'triage-sysmon' AND action = 'ProcessCreate'))
+          AND process_uid IN (SELECT unnest(?::VARCHAR[]))
+        GROUP BY 1""", [uids]).fetchall())
+    groups, missing = {}, 0
+    for ts, uid in linked:
+        cmd = cmds.get(uid)
+        if not cmd:
+            missing += 1
+            continue
+        text = mask(cmd)
+        key = shape(text)[:SHAPE_CHARS]
+        g = groups.setdefault(key, {"n": 0, "t0": ts, "t1": ts, "example": text, "hosts": Counter()})
+        g["n"] += 1
+        g["t0"], g["t1"] = min(g["t0"], ts), max(g["t1"], ts)
+        g["hosts"][uid.split(":")[0]] += 1
+    common = sorted(groups.values(), key=lambda g: (-g["n"], g["t0"]))
+    shown = common[:n]
+    print(f"\nCommands behind them: the agent process each record's evidence names "
+          f"({len(uids):,} processes, {len(groups):,} command shapes).")
+    print(f"  {'records':>7}  {'first':<{len(tf) + 3}}{'last':<{len(tf) + 3}}{'ran on':<8}command")
+    for g in shown:
+        host = g["hosts"].most_common(1)[0][0] + ("+" if len(g["hosts"]) > 1 else "")
+        print(f"  {g['n']:>7,}  {g['t0']:{tf}}   {g['t1']:{tf}}   {host:<8}{one_line(g['example'])[:150]}")
+    if len(common) > len(shown):
+        print(f"  … {len(common) - len(shown):,} more shapes ({sum(g['n'] for g in common[n:]):,} records); -n raises the limit.")
+    if missing:
+        print(f"  {missing:,} records name a process with no recorded start (no command to show).")
+
+
 def _top(counter, k=6):
     items = counter.most_common(k)
     more = len(counter) - len(items)
@@ -200,7 +240,11 @@ def _patterns(con, batch, n):
 
     dims = defaultdict(Counter)
     groups = {}
+    linked = []
     for ts, host, acct, sip, dip, proc, parent, what, status, conf, ev in rows:
+        m = _LINKED.match(ev or "")
+        if m:
+            linked.append((ts, m.group(1)))
         for name, val in (("host", host), ("account", acct), ("source IP", sip), ("dest IP", dip),
                           ("process", (parent + " > " if parent else "") + proc if proc else None),
                           ("runs", program(what) if proc and what and b["source"] in PROCESS_SOURCES else None),
@@ -219,6 +263,8 @@ def _patterns(con, batch, n):
     for name in ("host", "account", "source IP", "dest IP", "process", "runs", "status", "evidence"):
         if dims[name]:
             print(f"  {name:<10} {_top(dims[name])}")
+    if linked:
+        _behind(con, linked, tf, n)
 
     common = sorted(groups.values(), key=lambda g: (-g["n"], g["t0"]))
     shown = common[:n]

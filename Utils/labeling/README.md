@@ -66,8 +66,10 @@ ingest → propose → review → steps → sweep / sample → export → check
    - `show N`: a fixed random sample of the batch's records, credentials masked. `-n 50`
      for more, `--all` for every record.
    - `show N --patterns`: the whole batch summarised instead of sampled. It lists the top
-     hosts, accounts, processes, programs run, statuses and evidence; then the batch grouped
-     into shapes (the command, path or operation with numbers, addresses, GUIDs and encoded
+     hosts, accounts, processes, programs run, statuses and evidence. For logons, network
+     flows and Sysmon or Defender events, whose records hold no command of their own, it
+     then lists the commands behind them: the agent process each record's evidence names,
+     grouped the same way, with where it ran. Then the batch grouped into shapes (the command, path or operation with numbers, addresses, GUIDs and encoded
      data generalised), most common first; then the shapes that occur only once. `-n`
      sets how many shapes each list shows (default 25).
    - `accept N [N …] --note "…"` / `reject N …`: decide whole batches.
@@ -98,7 +100,9 @@ sources.
   `-n 50` for big batches. If a record in the sample is wrong, don't accept the batch:
   reject it, then fix the rule or decide the record.
 - For a batch too big to read, use `show --patterns`. Check that the hosts, accounts and
-  processes are what the rule claims, and that the common shapes fit the class. Then read
+  processes are what the rule claims, and that the common shapes fit the class. For a
+  logon or network batch, judge by the commands behind them: a logon type such as `3`
+  says nothing on its own. Then read
   the rare list: a record that doesn't belong usually shows up there, since it matches
   none of the batch's habits. Say in `--note` that you reviewed by pattern.
 - A batch's fingerprint covers its records and their roles. When a rule change alters a
