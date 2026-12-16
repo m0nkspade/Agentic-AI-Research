@@ -24,3 +24,4 @@ decided_utc,labeler,kind,batch,fingerprint,source,record_key,decision,actor_clas
 2026-12-16T19:30:35Z,JZ,batch,process-events/triage-sysmon/agent/medium,cd85d65f76f092ebcafb1c4897e2254a,,,accept,,,
 2026-12-16T19:36:33Z,JZ,batch,process-twin/DeviceProcessEvents/agent/high,6d1f881b4350385587d1b53ff81f0e56,,,accept,,,
 2026-12-16T19:40:48Z,JZ,batch,process-twin/DeviceProcessEvents/agent/medium,02385b02f20220f9469833ebaff7497f,,,accept,,,
+2026-12-16T19:41:22Z,JZ,batch,process-twin/triage-sysmon/agent/high,1c35899d0700a3f72fdc3f24b6a9f453,,,accept,,,
