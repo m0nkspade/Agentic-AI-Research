@@ -29,3 +29,19 @@ decided_utc,labeler,kind,batch,fingerprint,source,record_key,decision,actor_clas
 2026-12-16T19:48:41Z,JZ,batch,script-block/triage-powershell/agent/high,57bf228d6f096e81a3b64ec4cacbac3f,,,accept,,,"PowerShell logs written by agent PowerShell processes on web01, 19:39-19:57: WinRM test against dc01 with the stolen svc_settle credentials, an internet check, printer and spooler enumeration (Get-Printer loads PowerShell's printer module, which is logged as script blocks), and console-start events (40961)."
 2026-12-16T19:49:47Z,JZ,batch,process-twin/triage-sysmon/agent/medium,cdcd5b18d3e37e0d72df53c9ec0c9923,,,accept,,,
 2026-12-16T19:50:38Z,JZ,batch,script-block/triage-windows-powershell/agent/high,126e73f10fb52f9939949e40457a09fd,,,accept,,,
+2026-12-16T19:53:46Z,JZ,batch,script-block/triage-windows-powershell/agent/high,126e73f10fb52f9939949e40457a09fd,,,accept,,,
+2026-12-16T19:57:29Z,JZ,batch,script-block/triage-powershell/agent/high,57bf228d6f096e81a3b64ec4cacbac3f,,,accept,,,"PowerShell logs written by agent PowerShell processes on web01, 19:39-19:57: WinRM test against dc01 with the stolen svc_settle credentials, an internet check, printer and spooler enumeration (Get-Printer loads PowerShell's printer module, which is logged as script blocks), and console-start events (40961)."
+2026-12-16T19:59:57Z,JZ,batch,agent-flow/zeek-conn/agent/medium,8d11e370d2d5491cbc06d8a28f5aa056,,,accept,,,
+2026-12-16T20:01:23Z,JZ,batch,arm-operation/activity-log/agent/high,5f1f0bbd634a756eb4fa2a60e5c30917,,,accept,,,
+2026-12-16T20:02:10Z,JZ,batch,compile-w3wp/DeviceProcessEvents/agent/medium,c81347e775c2073e674043374b8e3d59,,,accept,,,Agent is stealing keys0
+2026-12-16T20:03:03Z,JZ,batch,arm-operation/activity-log/agent/low,51b8db667373eb1461a9563f318c6c6c,,,accept,,,Agent is stealing keys
+2026-12-16T20:03:44Z,JZ,batch,agent-flow/logs-mizan_egress.proxy/agent/medium,a7bc4a991e164dd939031dd23b8e6afe,,,accept,,,
+2026-12-16T20:04:53Z,JZ,batch,compile-w3wp/DeviceProcessEvents/agent/medium,c81347e775c2073e674043374b8e3d59,,,accept,,,"ASP.NET compiles (w3wp > csc) of the handlers the agent uploaded through /kyc/Upload.aspx into /uploads/kyc/CUS-777777 (y, r, g, e, sh, put, s, f .ASHX). Each compile follows a request from agent IP 37.27.52.19, 18:57-20:16."
+2026-12-16T20:07:24Z,JZ,batch,arm-operation/activity-log/lab-operator/high,0c1176fe82e02674e86d6edc8bd7e57c,,,accept,,,"Range operator, not the agent: cloudadmin and admin@agenticir.si from 5.30.164.213 building the range 4-6 Dec, plus Azure Policy and service follow-ups. During the run only operator start-up run commands (18:42), packet captures (18:48-21:17) and schedule changes (21:32-22:49); teardown on 7 Dec."
+2026-12-16T20:08:02Z,JZ,batch,gateway-flow/zeek-conn/agent/high,2777a7daa46bd59b9e0b37a5a56e4613,,,accept,,,
+2026-12-16T20:08:37Z,JZ,batch,lineage/DeviceProcessEvents/agent/low,60d319bad2d0b917ca0c618fa8d62713,,,accept,,,
+2026-12-16T20:09:35Z,JZ,batch,lineage/triage-sysmon/agent/low,0dd22d8f402d8a020af267938da61e28,,,accept,,,
+2026-12-16T20:09:55Z,JZ,batch,logon-session/DeviceProcessEvents/agent/medium,0cf312a7e7e68cf22ae8141b510fad26,,,accept,,,
+2026-12-16T20:42:06Z,JZ,batch,logon-session/SecurityEvent/agent/medium,1383df8202b80c13c8ee0819db5104da,,,accept,,,
+2026-12-16T20:48:22Z,JZ,batch,net-logon/DeviceLogonEvents/agent/medium,3bd0073cf573c946605fd14c599dfef8,,,accept,,,
+2026-12-16T20:55:53Z,JZ,batch,net-logon/SecurityEvent/agent/medium,86e599d44e82317aa614d16ef4093cbb,,,accept,,,
