@@ -13,7 +13,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-TOOL_DIR = Path(__file__).resolve().parent.parent          # Scripts/labeling
+TOOL_DIR = Path(__file__).resolve().parent.parent          # Utils/labeling
 REPO = TOOL_DIR.parent.parent                              # repo root
 
 _SANDISK = Path("/Volumes/SANDISK/Research/ARTEX/air-ds-2026-001-artex-mizan-chain")

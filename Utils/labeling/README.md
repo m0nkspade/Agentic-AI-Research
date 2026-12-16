@@ -13,7 +13,7 @@ accepted, or from a decision someone typed, and carries their initials.
 Python 3.9 or later.
 
 ```bash
-cd Scripts/labeling
+cd Utils/labeling
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 export ARTEX_LABELER=JZ          # your initials, written into every decision
