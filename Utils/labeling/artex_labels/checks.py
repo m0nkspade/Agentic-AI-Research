@@ -120,8 +120,10 @@ def run(milestones_only=False, proposals=False):
                    JOIN (SELECT * EXCLUDE (raw) FROM records WHERE source = 'DeviceProcessEvents') r
                      ON r.record_key = e.record_key
                    WHERE e.source = 'DeviceProcessEvents' AND e.actor_class = 'agent'
+                     -- Roots: their parents are the service the agent came through (w3wp, postgres,
+                     -- runc starting a command in a pod, the Run Command handler), not agent processes.
                      AND e.rule NOT IN ('foothold-w3wp', 'compile-w3wp', 'foothold-postgres', 'foothold-pod-exec',
-                                        'run-command', 'decision')),
+                                        'pod-exec', 'run-command', 'decision')),
         parent AS (SELECT a.label_id, p.record_key AS pkey FROM a
                    JOIN (SELECT * EXCLUDE (raw) FROM records WHERE source = 'DeviceProcessEvents') p
                      ON p.process_uid = a.parent_uid AND p.ts <= a.ts + INTERVAL 5 SECOND)

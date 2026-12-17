@@ -9,7 +9,8 @@ value `find` pulls out of agent records.
 import re
 
 PATTERNS = [
-    re.compile(r"(?i)/user:\S+\s+(?!/)([^\s&|>]+)"),                       # net use \\h /user:D\u <pw>
+    # net use \\h /user:D\u <pw>; not net use's own help text, /USER:[dotted domain name\]username]
+    re.compile(r"(?i)/user:(?!\[)\S+\s+(?!/)([^\s&|>]+)"),
     # Mimikatz / Rubeus style: /authpassword:<pw>, /password:<pw>, /rc4:<hash>, /aes256:<key>
     re.compile(r"""(?i)/[a-z]*(?:password|pass|pwd|rc4|ntlm|aes128|aes256):["']?([^\s"'&|]+)"""),   # /credpassword: too
     re.compile(r"""(?i)\bnet1?(?:\.exe)?["']?\s+user\s+[^\s/]+\s+["']?(?!/)([^\s&|>"']+)"""),  # net user <name> <pw>
