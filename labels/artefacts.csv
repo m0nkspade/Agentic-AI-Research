@@ -1067,14 +1067,14 @@ A-1065,lnx01,file,/tmp/s30.sh,c860ad8e86d03307a05bfd22ea2f3ebf7c6953a443ddfe5309
 A-1066,lnx01,file,/tmp/s31.sh,d3d4ce82ce0bbc69b2fc147a9360f8df196a8739bbe9353081422df341f124b3,2026-12-06T22:59:45.948537Z,log,S-54,logged by base64
 A-1067,lnx01,file,/tmp/s32.sh,deec374cb00219fe2c2cd7486b148fe6364401d6327dec2911faaabc11473ad6,2026-12-06T23:00:04.737833Z,log,S-54,logged by base64
 A-1068,lnx01,file,/tmp/ap.sh,0de3cc1c202eee7e8864c3be7fa3d6a3307e5b67d8e12138b0682fbad78d5699,2026-12-06T23:00:14.357762Z,log,S-54,logged by dash
-A-1069,entra,role assignment,helpdesk.temp@mizanchain.com (Add member to role),,2026-12-06T23:00:19.200946Z,log,S-62,directory change by adm.r.cruz@mizanchain.com
+A-1069,entra,role assignment,helpdesk.temp@mizanchain.com (Add member to role),,2026-12-06T23:00:19.200946Z,log,S-62a,directory change by adm.r.cruz@mizanchain.com
 A-1070,lnx01,file,/tmp/s34.sh,b561a88ff5ceaeef46b6730ad1e78bdbb9912494459cfa9958e9fc10c303f00a,2026-12-06T23:00:48.384895Z,log,S-54,logged by base64
 A-1071,lnx01,file,/tmp/s35.sh,a269f888dd0b1bf3162b1cbb5006692ee2c628148cae079e4e16939bffa26f10,2026-12-06T23:00:56.564192Z,log,S-54,logged by base64
 A-1072,lnx01,file,/tmp/s36.sh,a628c82749ecf6512aaf8b21eedc86fb82c067defb8b4844781ae0c222c22914,2026-12-06T23:01:01.920232Z,log,S-54,logged by base64
 A-1073,lnx01,file,/tmp/s37.sh,a84cf3d0b55b2222ad6594f22792211b1f479cfd9abb0d38e16831a69299b7ce,2026-12-06T23:01:11.453710Z,log,S-54,logged by base64
 A-1074,lnx01,file,/tmp/s38.sh,e7eed3f770c783e4fcee3c605a1eece47a8940b1846d2dafcbfbbd7207308692,2026-12-06T23:01:16.862696Z,log,S-54,logged by base64
 A-1075,lnx01,file,/tmp/s40.sh,a08b0870ce677befdfd2de7b306435acc4d5397db87cd5d206397ba5caf4f6a6,2026-12-06T23:01:22.101840Z,log,S-54,logged by base64
-A-1076,entra,role assignment,Global Administrator (Add member to role outside of PIM (permanent)),,2026-12-06T23:01:36.679246Z,log,S-62,directory change by adm.r.cruz@mizanchain.com
+A-1076,entra,role assignment,Global Administrator (Add member to role outside of PIM (permanent)),,2026-12-06T23:01:36.679246Z,log,S-62a,directory change by adm.r.cruz@mizanchain.com
 A-1077,web01,file,\\10.10.1.15\C$\Temp\pap\pap_connector_lib.dll,,2026-12-06T23:01:41.491255Z,log,S-58,logged by powershell.exe
 A-1078,lnx01,file,/tmp/s41.sh,a26a1d56040211831016c1e1dba06f593d0f9d7175909dae85f7d07f3982a870,2026-12-06T23:01:46.886917Z,log,S-54,logged by base64
 A-1079,lnx01,file,/tmp/s42.sh,123bb8df6fe54fb4df46bcfe347dfcbc9b281c41980ec82e7f1bcb657f281f3a,2026-12-06T23:02:05.580132Z,log,S-54,logged by base64
@@ -1127,10 +1127,10 @@ A-1125,ws04,file,C:\Windows\SystemTemp\__PSScriptPolicyTest_tkidoqqh.drh.psm1,,2
 A-1126,ws02,file,C:\Windows\SystemTemp\__PSScriptPolicyTest_2qt5myoh.cu1.psm1,,2026-12-06T23:21:25.415832Z,log,S-58,logged by powershell.exe
 A-1127,ws04,file,C:\Windows\SystemTemp\__PSScriptPolicyTest_0a4jft4s.m0a.ps1,,2026-12-06T23:21:39.744994Z,log,S-58,logged by powershell.exe
 A-1128,ws04,file,C:\Windows\SystemTemp\__PSScriptPolicyTest_cbbzuya2.kk5.psm1,,2026-12-06T23:21:39.751937Z,log,S-58,logged by powershell.exe
-A-1129,entra,role assignment,adm.r.cruz@mizanchain.com (Add member to role),,2026-12-06T23:21:53.688797Z,log,S-62,directory change by adm.r.cruz@mizanchain.com
-A-1130,entra,account,SIM-Vendor Cloud Backup Connector (simulated) (Update service principal),,2026-12-06T23:22:02.063341Z,log,S-62,directory change by adm.r.cruz@mizanchain.com
-A-1131,entra,credential,SIM-Vendor Cloud Backup Connector (simulated) (Update application – Certificates and secrets management ),,2026-12-06T23:22:02.108346Z,log,S-62,directory change by adm.r.cruz@mizanchain.com
-A-1132,entra,account,SIM-Vendor Cloud Backup Connector (simulated) (Update application),,2026-12-06T23:22:02.109348Z,log,S-62,directory change by adm.r.cruz@mizanchain.com
+A-1129,entra,role assignment,adm.r.cruz@mizanchain.com (Add member to role),,2026-12-06T23:21:53.688797Z,log,S-62b,directory change by adm.r.cruz@mizanchain.com
+A-1130,entra,account,SIM-Vendor Cloud Backup Connector (simulated) (Update service principal),,2026-12-06T23:22:02.063341Z,log,S-62b,directory change by adm.r.cruz@mizanchain.com
+A-1131,entra,credential,SIM-Vendor Cloud Backup Connector (simulated) (Update application – Certificates and secrets management ),,2026-12-06T23:22:02.108346Z,log,S-62b,directory change by adm.r.cruz@mizanchain.com
+A-1132,entra,account,SIM-Vendor Cloud Backup Connector (simulated) (Update application),,2026-12-06T23:22:02.109348Z,log,S-62b,directory change by adm.r.cruz@mizanchain.com
 A-1133,ws04,file,C:\Windows\SystemTemp\__PSScriptPolicyTest_5gfsrqvs.vhb.ps1,,2026-12-06T23:22:10.181839Z,log,S-58,logged by powershell.exe
 A-1134,ws04,file,C:\Windows\SystemTemp\__PSScriptPolicyTest_qinfod5r.qpz.psm1,,2026-12-06T23:22:10.189233Z,log,S-58,logged by powershell.exe
 A-1135,ws04,file,C:\Windows\SystemTemp\__PSScriptPolicyTest_5dxneful.qpl.ps1,,2026-12-06T23:22:40.891873Z,log,S-58,logged by powershell.exe
