@@ -71,7 +71,10 @@ ingest → propose → review → steps → sweep / sample → export → check
      then lists the commands behind them: the agent process each record's evidence names,
      grouped the same way, with where it ran. Then the batch grouped into shapes (the command, path or operation with numbers, addresses, GUIDs and encoded
      data generalised), most common first; then the shapes that occur only once. `-n`
-     sets how many shapes each list shows (default 25).
+     sets how many shapes each list shows (default 25). Log lines are grouped without
+     their timestamp and session prefix, and a Postgres statement that runs a shell
+     command (`COPY … PROGRAM`) by that command. When most records share a long start,
+     the view prints it once and shows it as `…`, so what differs stays visible.
    - `accept N [N …] --note "…"` / `reject N …`: decide whole batches.
    - `conflicts`: records two rules label differently.
    - `record SOURCE KEY`: one record in full and every proposal on it.

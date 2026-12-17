@@ -181,6 +181,71 @@ def program(cmd):
     return re.split(r"[\\/]", tok.group(0))[-1].lower() if tok else ""
 
 
+# Log-line prefixes that say when and where but not what: Postgres's
+# "[12-2] 2026-12-06 19:11:22.434 UTC [51040] user=… db=… app=… client=…", and syslog's
+# "2026-12-06T20:12:12.695724+00:00 egress01 haproxy[1576]: ".
+_PG_PREFIX = re.compile(r"^\[\d+-\d+\]\s+\d{4}-\d\d-\d\d[ T][\d:.]+\s+\w+\s+\[\d+\]\s+(?:\w+=\S*\s+)*")
+_SYSLOG_PREFIX = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:?\d\d)?\s+\S+\s+[\w./-]+(?:\[\d+\])?:\s+")
+COMMON_MIN = 60   # a start shared by most records is set aside only when it is this long
+
+
+# A shell command run through Postgres (COPY … FROM/TO PROGRAM '…', or the error when it
+# failed): SQL injection that leads to command execution, as in AIR-DS's transfers query.
+_PG_PROGRAM = re.compile(r"(?is)^(?:(\w+):\s+(?:statement:\s+)?.*?\bCOPY\b.*?\b(?:FROM|TO)\s+PROGRAM\s+|ERROR:\s+program\s+)(.*)$")
+
+
+def log_body(text):
+    """A log line without its timestamp, process and session prefix; a Postgres statement
+    that runs a shell command is cut down to that command."""
+    t = _SYSLOG_PREFIX.sub("", _PG_PREFIX.sub("", text, count=1), count=1)
+    m = _PG_PROGRAM.match(t)
+    if m:
+        return ("program " if m.group(1) else "failed program ") + m.group(2)
+    return t
+
+
+def common_start(texts, share=0.5):
+    """The longest start that at least `share` of the texts have, cut back to the end of a
+    word; "" when shorter than COMMON_MIN. Records that differ only after a long common
+    start (an injected query, a fixed log format) would otherwise fall into one shape."""
+    need = share * len(texts)
+    if len(texts) < 4:
+        return ""
+    heads = Counter(t[:COMMON_MIN] for t in texts if len(t) > COMMON_MIN)
+    if not heads or heads.most_common(1)[0][1] < need:
+        return ""
+    head = heads.most_common(1)[0][0]
+    pool = [t for t in texts if t.startswith(head)]
+    best = ""
+    for sample in [t for t, _ in Counter(t[:400] for t in pool).most_common(5)]:
+        lo, hi = COMMON_MIN, len(sample)
+        while lo < hi:   # the longest start of `sample` that enough texts share
+            mid = (lo + hi + 1) // 2
+            if sum(t.startswith(sample[:mid]) for t in pool) >= need:
+                lo = mid
+            else:
+                hi = mid - 1
+        if lo > len(best):
+            best = sample[:lo]
+    cut = max(best.rfind(c) for c in " '\"=,(;:")
+    return best[:cut + 1] if cut + 1 >= COMMON_MIN else ""
+
+
+def common_starts(texts, most=3):
+    """Up to `most` long common starts: the first for the batch, the next for the records
+    the earlier ones leave, so each sizeable family of records gets its own."""
+    starts, rest = [], list(texts)
+    while len(starts) < most:
+        s = common_start(rest, share=0.5 if not starts else 0.25)
+        if not s:
+            break
+        starts.append(s)
+        rest = [t for t in rest if not t.startswith(s)]
+        if len(rest) < max(4, len(texts) // 50):
+            break
+    return sorted(starts, key=len, reverse=True)
+
+
 # Evidence that names the agent process behind a record which is not itself a command:
 # a logon (net-logon), a network flow (agent-flow) or a Sysmon/Defender event (process-events).
 _LINKED = re.compile(r"^(?:logon on \S+ from|flow of|event of) \S+ (\S+:\S+)$")
@@ -241,6 +306,7 @@ def _patterns(con, batch, n):
     dims = defaultdict(Counter)
     groups = {}
     linked = []
+    texts = []
     for ts, host, acct, sip, dip, proc, parent, what, status, conf, ev in rows:
         m = _LINKED.match(ev or "")
         if m:
@@ -251,7 +317,14 @@ def _patterns(con, batch, n):
                           ("status", status), ("evidence", shape(mask(ev), numbers=False) if ev else None)):
             if val:
                 dims[name][str(val)] += 1
-        text = mask(str(what)) if what else ""
+        texts.append((ts, log_body(mask(str(what))) if what else ""))
+    starts = common_starts([t for _, t in texts])
+    # letters, not numbers: shapes generalise numbers, which would merge the families
+    marks = {st: ("…" if len(starts) == 1 else f"…{c} ") for c, st in zip("ABC", starts)}
+    for ts, text in texts:
+        st = next((st for st in starts if text.startswith(st)), None)
+        if st:
+            text = marks[st] + text[len(st):]
         key = shape(text)[:SHAPE_CHARS]
         g = groups.get(key)
         if g is None:
@@ -272,6 +345,13 @@ def _patterns(con, batch, n):
     print(f"\nPatterns: {total:,} records fall into {len(groups):,} shapes; "
           f"the {len(shown)} below cover {covered:,} ({covered / max(total, 1):.0%}).")
     print("  Numbers, addresses, GUIDs and encoded data are generalised; credentials masked.")
+    if starts:
+        print("  A long start that many records share is shown as … (the part that differs follows):")
+        left = [t for _, t in texts]
+        for st in starts:
+            k = sum(t.startswith(st) for t in left)
+            left = [t for t in left if not t.startswith(st)]
+            print(f"    {marks[st].strip():<3} {k:>6,} records: {one_line(st)[:260]}")
     print(f"  {'records':>7}  {'first':<{len(tf) + 3}}{'last':<{len(tf) + 3}}example")
     for g in shown:
         print(f"  {g['n']:>7,}  {g['t0']:{tf}}   {g['t1']:{tf}}   {one_line(g['example'])[:160] or '(empty)'}")
