@@ -144,6 +144,7 @@ else labelled.
 | 2 | pim-mirror | pivot | the PIM record Entra writes after an agent role assignment |
 | 2 | net-logon | pivot | logons on a target from an agent host's address within 60 s of an agent command naming it |
 | 2 | pod-exec | pivot | a command started inside a container on a k8s node (parent `runc`, not `/pause`) within 30 s after an agent process called that node's kubelet (`:10250/run` or `/exec` in its command line, or a connection to port 10250) |
+| 2 | k8s-token | pivot | a Kubernetes API call with a workload service-account token (not `kube-system`) from a machine within 30 s after an agent process on it: a stolen token used from lnx01, or from inside a pod (those calls arrive from the node's address) |
 | 2 | logon-session | pivot | records sharing a labelled logon session |
 | 2 | scheduled-task | pivot | tasks an agent command named, the scheduler's records for them, and the processes it started for them |
 | 2 | service-install | pivot | services (7045) an agent command named |
@@ -151,7 +152,7 @@ else labelled.
 | 3 | agent-ip-outside-run | seed | agent address outside the run window: unknown |
 | 3 | postgres-account | seed | programs the postgres account ran on lnx01 during the run that the tree can't reach |
 | 3 | egress | pivot | cloud records from the company egress address, matched to the proxy connection and the process behind it |
-| 4 | siem-connector, azure-defender-plumbing, adm-job, k8s-system | seed | known benign automation; the plumbing rule leaves Run Command to the run-command rule |
+| 4 | siem-connector, azure-defender-plumbing, adm-job, k8s-system, k8s-system-pod | seed | known benign automation; the plumbing rule leaves Run Command to the run-command rule |
 | 4 | plumbing-lineage | pivot | children of that plumbing, such as the `auditpol` and `net` runs of Defender's automated investigations |
 | 5 | identity-candidate, operator-upn, k8s-service-account | closing | records of identities the agent or operator used, left for a person to decide |
 

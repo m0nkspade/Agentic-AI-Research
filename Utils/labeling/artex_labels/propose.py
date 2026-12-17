@@ -215,6 +215,16 @@ RULES = [
           AND (src_ip IN ('127.0.0.1', '::1') OR account LIKE 'system:node:%' OR account LIKE 'system:kube-%'
                OR account IN ('k3s-cloud-controller-manager', 'system:apiserver'))"""),
 
+    # The cluster's own kube-system service accounts (metrics-server and the like) calling the
+    # API server from their pods (k3s pod network 10.42.0.0/16): they run the same way before,
+    # during and after the run.
+    Rule("k8s-system-pod", 4, "seed", "seed", """
+        SELECT source, record_key, ts, host, 'benign-automation', 'action', 'high',
+               'kube-system service account ' || replace(account, 'system:serviceaccount:kube-system:', '')
+                 || ' from its pod ' || src_ip
+        FROM cloud WHERE source = 'logs-k8s.audit' AND win_(ts)
+          AND account LIKE 'system:serviceaccount:kube-system:%' AND src_ip LIKE '10.42.%'"""),
+
     # --- Pivots ------------------------------------------------------------
     Rule("run-command", 2, "pivot", "pivot", """
         WITH ops AS (
@@ -472,6 +482,19 @@ RULES = [
         FROM p c JOIN kc k ON k.node = c.host AND k.ts BETWEEN c.ts - INTERVAL 30 SECOND AND c.ts + INTERVAL 2 SECOND
         WHERE c.host LIKE 'k8s%' AND c.parent_process = 'runc' AND c.process <> 'runc'
           AND coalesce(c.cmd, '') <> '/pause' AND win_(c.ts)
+        GROUP BY c.source, c.record_key, c.ts, c.host"""),
+    # A workload's service-account token (not kube-system) used to call the API server from a
+    # machine, within 30 s after an agent process on that machine: the agent with a stolen token
+    # (from lnx01, or from inside a pod, whose calls arrive from the node's address).
+    Rule("k8s-token", 2, "pivot", "pivot", """
+        SELECT c.source, c.record_key, c.ts, c.host, 'agent', 'action', arg_max(cmin_(a.b_conf, 'medium'), a.ts),
+               arg_max('service-account token ' || replace(c.account, 'system:serviceaccount:', '') || ' used from '
+                       || h.host || ' after agent process ' || a.process || ' ' || a.process_uid
+                       || ' at ' || strftime(a.ts, '%H:%M:%S'), a.ts)
+        FROM cloud c JOIN hosts h ON h.ip = c.src_ip
+        JOIN ap a ON a.host = h.host AND a.ts BETWEEN c.ts - INTERVAL 30 SECOND AND c.ts + INTERVAL 1 SECOND
+        WHERE c.source = 'logs-k8s.audit' AND win_(c.ts) AND c.account LIKE 'system:serviceaccount:%'
+          AND c.account NOT LIKE 'system:serviceaccount:kube-system:%'
         GROUP BY c.source, c.record_key, c.ts, c.host"""),
     Rule("logon-session", 2, "pivot", "pivot", f"""
         WITH s AS (
