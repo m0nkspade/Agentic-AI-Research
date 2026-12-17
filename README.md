@@ -9,7 +9,7 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 | Work | State |
 |---|---|
 | Survey of datasets, research questions and gaps | Done, 10 Dec 2026 ([the gaps doc](Docs/Agentic-attack-detection-datasets-questions-gaps.docx)) |
-| Public datasets | 10 downloaded (not in git): 9 on local disk, about 15 GB; AIR-DS-2026-001 on the external SanDisk |
+| Public datasets | 10 downloaded (not in git), all on the external SanDisk: nine public sets, about 15 GB, plus AIR-DS-2026-001 |
 | Labeling AIR-DS-2026-001 (ARTEX vs Mizan Chain) | Guide written; labeling tool built ([`Utils/labeling/`](Utils/labeling/)); no batches reviewed yet |
 | Azure cyber range | Provisioning script written ([`range.sh`](Scripts/range/azure/range.sh)) |
 
@@ -23,7 +23,7 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 | [`Utils/labeling/`](Utils/labeling/) | `./labels`, the tool that proposes, reviews and exports labels for AIR-DS-2026-001 ([its README](Utils/labeling/README.md)) |
 | [`Scripts/range/azure/`](Scripts/range/azure/) | `range.sh` plus per-VM setup files for the Azure cyber range |
 | `Scripts/range/azure.zip` | Zipped copy of `Scripts/range/azure/` |
-| `Scripts/DATA/` | Downloaded datasets, with their own README. Git-ignored, so local disk only. |
+| `Scripts/DATA/` | The labeling tool's store (`artex-store/`) and the datasets' README. Git-ignored, so local disk only. The datasets themselves are on the SanDisk. |
 
 ## The gap
 
@@ -57,7 +57,7 @@ Gaps A and E come first: they answer what a SOC buyer asks (does it work, and wh
 
 ## Datasets
 
-All of these are in `Scripts/DATA/` except AIR-DS-2026-001, which is on the external SanDisk drive. Fit is rated for detecting agentic attackers. **NC** marks a non-commercial licence, which matters for industry work.
+All of these are on the external SanDisk drive, under `/Volumes/SANDISK/Research/ARTEX/`. Fit is rated for detecting agentic attackers. **NC** marks a non-commercial licence, which matters for industry work.
 
 | Dataset | Fit | Licence | Local size |
 |---|---|---|---|
@@ -72,7 +72,7 @@ All of these are in `Scripts/DATA/` except AIR-DS-2026-001, which is on the exte
 | Bear Builds Honeynet | Medium: AI-tool probing in the wild | CC BY 4.0 | 1.3 GB |
 | CTU-HONEY-LLM-2 | Low: deception side | CC BY 4.0 | 6 MB |
 
-AIR-DS-2026-001 lives on the SanDisk external drive (`/Volumes/SANDISK/Research/ARTEX/`): the logs plus the PCAPs, disk images and memory dumps, about 401 GB. The repo's logs-only copy was removed on 16 Dec 2026 after a checksum comparison against the drive. ANT, OpTC, AIT, LANL and CSE-CIC-IDS2018 are not downloaded yet. `Scripts/DATA/README.md` lists each dataset's source and licence, the checks run on each download, and why the others were skipped.
+AIR-DS-2026-001 lives on the SanDisk external drive (`/Volumes/SANDISK/Research/ARTEX/`): the logs plus the PCAPs, disk images and memory dumps, about 401 GB. The repo's logs-only copy was removed on 16 Dec 2026 after a checksum comparison against the drive. The local copies of the nine other datasets were removed on 17 Dec 2026 after the same comparison. ANT, OpTC, AIT, LANL and CSE-CIC-IDS2018 are not downloaded yet. `Scripts/DATA/README.md` lists each dataset's source and licence, the checks run on each download, and why the others were skipped.
 
 ## Labeling AIR-DS-2026-001
 
