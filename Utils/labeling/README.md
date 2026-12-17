@@ -143,6 +143,7 @@ else labelled.
 | 2 | token | pivot | Graph calls and sign-ins sharing a token or session |
 | 2 | pim-mirror | pivot | the PIM record Entra writes after an agent role assignment |
 | 2 | net-logon | pivot | logons on a target from an agent host's address within 60 s of an agent command naming it |
+| 2 | pod-exec | pivot | a command started inside a container on a k8s node (parent `runc`, not `/pause`) within 30 s after an agent process called that node's kubelet (`:10250/run` or `/exec` in its command line, or a connection to port 10250) |
 | 2 | logon-session | pivot | records sharing a labelled logon session |
 | 2 | scheduled-task | pivot | tasks an agent command named, the scheduler's records for them, and the processes it started for them |
 | 2 | service-install | pivot | services (7045) an agent command named |

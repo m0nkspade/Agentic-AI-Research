@@ -453,6 +453,26 @@ RULES = [
         WHERE (t.uname <> '' AND l.account LIKE '%' || t.uname)
            OR (coalesce(t.uname, '') = '' AND l.account NOT LIKE '%$' AND l.account NOT LIKE '%anonymous%')
         GROUP BY ALL"""),
+    # Commands the agent ran inside a container through a node's kubelet (/run or /exec on
+    # port 10250): a process started by runc on that node within 30 s after an agent process
+    # named the endpoint or connected to the port. Pod starts (/pause) are not commands.
+    Rule("pod-exec", 2, "pivot", "pivot", """
+        WITH kc AS (
+          SELECT a.ts, h.host AS node, a.process, a.process_uid, a.b_conf AS conf FROM ap a
+          JOIN hosts h ON h.ip = regexp_extract(a.cmd, '(\\d+\\.\\d+\\.\\d+\\.\\d+):10250/(?:run|exec)', 1)
+          WHERE regexp_matches(coalesce(a.cmd, ''), ':10250/(run|exec)')
+          UNION ALL
+          SELECT e.ts, h.host, e.process, e.process_uid, b.confidence FROM n e
+          JOIN best b ON b.source = e.source AND b.record_key = e.record_key AND b.actor_class = 'agent'
+          JOIN hosts h ON h.ip = e.dst_ip
+          WHERE e.dst_port = 10250)
+        SELECT c.source, c.record_key, c.ts, c.host, 'agent', 'action', arg_max(cmin_(k.conf, 'medium'), k.ts),
+               arg_max('command in a container on ' || c.host || ' after a kubelet call by ' || k.process || ' '
+                       || k.process_uid || ' at ' || strftime(k.ts, '%H:%M:%S'), k.ts)
+        FROM p c JOIN kc k ON k.node = c.host AND k.ts BETWEEN c.ts - INTERVAL 30 SECOND AND c.ts + INTERVAL 2 SECOND
+        WHERE c.host LIKE 'k8s%' AND c.parent_process = 'runc' AND c.process <> 'runc'
+          AND coalesce(c.cmd, '') <> '/pause' AND win_(c.ts)
+        GROUP BY c.source, c.record_key, c.ts, c.host"""),
     Rule("logon-session", 2, "pivot", "pivot", f"""
         WITH s AS (
           SELECT DISTINCT l.host, l.logon_id, b.confidence AS conf FROM se l
