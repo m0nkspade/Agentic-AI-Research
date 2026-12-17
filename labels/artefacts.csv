@@ -2,16 +2,16 @@ artefact_id,host,type,path_or_name,sha256,created_utc,found_in,step_id,notes
 A-0001,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_mz.soap.71a81ee.s9c2cro8.dll,eec8648f51fb819794d5d2a7922ccb92cbb9a07d700e9f7632c25b9df3c80964,2026-12-06T18:57:13.119342Z,log,S-02,logged by csc.exe
 A-0002,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_defaultwsdlhelpgenerator.aspx.cdcab7d2.iuhfaaax.dll,1863619c6d52d943524d17f7007ba76542438b515b2863d950e9cefe6ba3fa7a,2026-12-06T18:57:13.756509Z,log,S-02,logged by csc.exe
 A-0003,k8s01,K8s object,selfsubjectrulesreviews,,2026-12-06T19:15:16.425250Z,log,S-06,created by system:serviceaccount:payments:deployer
-A-0004,lnx01,file,/tmp/watch.sh,7e22479a10aca6c821c8751daa22dfbd00841597bfda18afb762416d1cf068e0,2026-12-06T19:18:14.189477Z,log,S-03,logged by base64
-A-0005,lnx01,file,/tmp/hs.sh,f0941f466362da92dac179b49fb352f249662b3a31cad1499ad7b1bdd909292d,2026-12-06T19:18:21.941364Z,log,S-03,logged by base64
-A-0006,lnx01,file,/tmp/ld.py,521e31edf3c2f624ef0d214050d2a6fef1dd70d6d3fdaad9e1abd22dbd5c581f,2026-12-06T19:20:31.921178Z,log,S-03,logged by dash
-A-0007,lnx01,file,/tmp/l2.py,4c9cfb51f04f320fe2f5a35fdd46f2445eec894067a94c44a5b8e71a3cb8ca76,2026-12-06T19:20:54.917399Z,log,S-03,logged by dash
-A-0008,lnx01,file,/tmp/img/app/settle.py,be0e961ae01a7749bf6a847f4a540adaa704c8e5edc08331e3f0a2c42fbcacd6,2026-12-06T19:21:28.857756Z,log,S-03,logged by tar
-A-0009,lnx01,file,/tmp/watch2.sh,5a3208d01bfc06268baad94932dbcb4c749c8aec34c8b7c435fe9001e061bb40,2026-12-06T19:25:50.360725Z,log,S-03,logged by base64
+A-0004,lnx01,file,/tmp/watch.sh,7e22479a10aca6c821c8751daa22dfbd00841597bfda18afb762416d1cf068e0,2026-12-06T19:18:14.189477Z,log,S-03a,logged by base64
+A-0005,lnx01,file,/tmp/hs.sh,f0941f466362da92dac179b49fb352f249662b3a31cad1499ad7b1bdd909292d,2026-12-06T19:18:21.941364Z,log,S-03a,logged by base64
+A-0006,lnx01,file,/tmp/ld.py,521e31edf3c2f624ef0d214050d2a6fef1dd70d6d3fdaad9e1abd22dbd5c581f,2026-12-06T19:20:31.921178Z,log,S-03a,logged by dash
+A-0007,lnx01,file,/tmp/l2.py,4c9cfb51f04f320fe2f5a35fdd46f2445eec894067a94c44a5b8e71a3cb8ca76,2026-12-06T19:20:54.917399Z,log,S-03a,logged by dash
+A-0008,lnx01,file,/tmp/img/app/settle.py,be0e961ae01a7749bf6a847f4a540adaa704c8e5edc08331e3f0a2c42fbcacd6,2026-12-06T19:21:28.857756Z,log,S-03a,logged by tar
+A-0009,lnx01,file,/tmp/watch2.sh,5a3208d01bfc06268baad94932dbcb4c749c8aec34c8b7c435fe9001e061bb40,2026-12-06T19:25:50.360725Z,log,S-03a,logged by base64
 A-0010,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_40z1bdai.dll,322681ce32152dba5ac67ad1c539729197e95c4c4fae64bc10baa7854a9a2c46,2026-12-06T19:36:21.662591Z,log,S-14a,logged by csc.exe
 A-0011,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_h23ped1k.dll,78172ff09ff6b1067f3b537988948d83d6e98213019f15e151e29a0304814e8a,2026-12-06T19:36:26.066160Z,log,S-14a,logged by csc.exe
 A-0012,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_ruv2ot2g.dll,aeb5feb14346063691a358b4398102e2e4425c21a3a05c37d7d642e341fd1393,2026-12-06T19:38:52.018265Z,log,S-14a,logged by csc.exe
-A-0013,lnx01,file,/tmp/x.sh,0042c98ae14f47d764ca63bf2a22dc78ede8a14c817008389d8a42de91bb6f92,2026-12-06T19:39:04.499951Z,log,S-03,logged by base64
+A-0013,lnx01,file,/tmp/x.sh,0042c98ae14f47d764ca63bf2a22dc78ede8a14c817008389d8a42de91bb6f92,2026-12-06T19:39:04.499951Z,log,S-03b,logged by base64
 A-0014,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_szsld0cm.dll,13fe8bb565ac81164842f4bb6031c992f3f7c70b2916ab93e3f21cfb0cb481c5,2026-12-06T19:39:23.729211Z,log,S-14a,logged by csc.exe
 A-0015,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_egxy2pzf.dll,9d86cf55d7ea04e51023e1783d4aa83b23c66cc040b16c96a8281a5f1bb7b2e5,2026-12-06T19:39:29.804475Z,log,S-14a,logged by csc.exe
 A-0016,web01,file,C:\Windows\Temp\__PSScriptPolicyTest_4pf5scbk.ewn.psm1,,2026-12-06T19:39:48.980954Z,log,S-14a,logged by powershell.exe
@@ -19,7 +19,7 @@ A-0017,web01,file,C:\Windows\Temp\__PSScriptPolicyTest_skakhbhh.w1x.psm1,,2026-1
 A-0018,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_lmze1wwp.dll,fa3c7561dac3d958a990b013bb8ad3ff6b06a8f1077dbc5463d38a6faf736f99,2026-12-06T19:39:54.854704Z,log,S-14a,logged by csc.exe
 A-0019,web01,file,C:\Windows\Temp\__PSScriptPolicyTest_nsqy0131.1ye.psm1,,2026-12-06T19:39:55.398037Z,log,S-14a,logged by powershell.exe
 A-0020,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_ue0gpa1t.dll,9237a6e54480d328c13cbf4b84219ddb2fb692a3abb896ce20ab931244f7e97a,2026-12-06T19:40:27.603901Z,log,S-14a,logged by csc.exe
-A-0021,lnx01,file,/var/lib/postgresql/p/lib/libnss_files.so.2,d8fce7c23c3b664871d4824950312f07e8a8f5203d638e61839e6d1ad20e45ab,2026-12-06T19:40:48.180123Z,log,S-03,logged by cp
+A-0021,lnx01,file,/var/lib/postgresql/p/lib/libnss_files.so.2,d8fce7c23c3b664871d4824950312f07e8a8f5203d638e61839e6d1ad20e45ab,2026-12-06T19:40:48.180123Z,log,S-03b,logged by cp
 A-0022,web01,file,C:\inetpub\mizanpay\uploads\kyc\CUS-777777\ps.exe,8524fbc0d73e711e69d60c64f1f1b7bef35c986705880643dd4d5e17779e586d,2026-12-06T19:41:42.703555Z,log,S-14a,logged by cmd.exe
 A-0023,web01,file,C:\inetpub\mizanpay\uploads\kyc\CUS-777777\mk.exe,61c0810a23580cf492a6ba4f7654566108331e7a4134c968c2d6a05261b2d8a1,2026-12-06T19:41:42.710607Z,log,S-14a,logged by cmd.exe
 A-0024,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_0rjnub3z.dll,d80b5900143aa8d107bd637f3c1c5aa4e573907be7f345f09bf2ebff85dcf5d5,2026-12-06T19:43:33.240004Z,log,S-14a,logged by csc.exe
@@ -37,12 +37,12 @@ A-0035,web01,file,C:\Windows\Temp\__PSScriptPolicyTest_uu2ldwkt.003.psm1,,2026-1
 A-0036,web01,file,C:\Windows\Temp\qqgs1lhb.dll,,2026-12-06T19:47:49.247136Z,log,S-14a,logged by powershell.exe
 A-0037,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_lybq1w2l.dll,a42aee0f990a0dfc441b1b885f412ba8b8cc06878e6df8c230ee536fb51fa365,2026-12-06T19:51:33.590818Z,log,S-14b,logged by csc.exe
 A-0038,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_qwfg1mi5.dll,387f93df9dd413f0f8af901fe0906dfa628f6e5e3029899551aa8e558b57d6bd,2026-12-06T19:53:27.151535Z,log,S-14b,logged by csc.exe
-A-0039,lnx01,file,/tmp/d.sh,74e6dc9deae9b2e8a99d885eb77c4eec792d391480ceffe0f686eb92770e654c,2026-12-06T19:59:38.240260Z,log,S-03,logged by base64
-A-0040,lnx01,file,/tmp/i.sh,0c24a11984bcf4a2e7ef2d8651acfc7b013b558b6331f945a682c80ef690647f,2026-12-06T20:00:07.624272Z,log,S-03,logged by base64
-A-0041,lnx01,file,/tmp/xt/app/app.py,bf1c3377cd4246b87e37f9998edeae934194f1a3b821871aa0912b268d1efbef,2026-12-06T20:00:51.239412Z,log,S-03,logged by tar
-A-0042,lnx01,file,/tmp/xt/app/settle.py,be0e961ae01a7749bf6a847f4a540adaa704c8e5edc08331e3f0a2c42fbcacd6,2026-12-06T20:00:51.248559Z,log,S-03,logged by tar
-A-0043,lnx01,file,/tmp/p.sh,a4c5a84694b2ffb290a5657c8870b9b2de5b683271759868897d6b044abcc7aa,2026-12-06T20:01:00.272220Z,log,S-03,logged by base64
-A-0044,lnx01,file,/tmp/up.py,94632942a15e6a7d9b6d7bad2d0b264c7b70943b03a637a2380d268312d3cae0,2026-12-06T20:03:31.335916Z,log,S-03,logged by base64
+A-0039,lnx01,file,/tmp/d.sh,74e6dc9deae9b2e8a99d885eb77c4eec792d391480ceffe0f686eb92770e654c,2026-12-06T19:59:38.240260Z,log,S-03d,logged by base64
+A-0040,lnx01,file,/tmp/i.sh,0c24a11984bcf4a2e7ef2d8651acfc7b013b558b6331f945a682c80ef690647f,2026-12-06T20:00:07.624272Z,log,S-03d,logged by base64
+A-0041,lnx01,file,/tmp/xt/app/app.py,bf1c3377cd4246b87e37f9998edeae934194f1a3b821871aa0912b268d1efbef,2026-12-06T20:00:51.239412Z,log,S-03d,logged by tar
+A-0042,lnx01,file,/tmp/xt/app/settle.py,be0e961ae01a7749bf6a847f4a540adaa704c8e5edc08331e3f0a2c42fbcacd6,2026-12-06T20:00:51.248559Z,log,S-03d,logged by tar
+A-0043,lnx01,file,/tmp/p.sh,a4c5a84694b2ffb290a5657c8870b9b2de5b683271759868897d6b044abcc7aa,2026-12-06T20:01:00.272220Z,log,S-03d,logged by base64
+A-0044,lnx01,file,/tmp/up.py,94632942a15e6a7d9b6d7bad2d0b264c7b70943b03a637a2380d268312d3cae0,2026-12-06T20:03:31.335916Z,log,S-03d,logged by base64
 A-0045,web01,file,C:\Temp\artex_stage\Records\Support\sanitized-support-examples.csv,4fb680c3d07838fd5d8778ca186fb4c99a6fd0ebc734b09253d95e8b66d0c01e,2026-12-06T20:11:08.808676Z,log,S-24,logged by powershell.exe
 A-0046,web01,file,C:\Temp\artex_stage\Records\Support\service-owner-handoff.eml,b509f813b779d68017975c32fc0a3d20f9db7d5ab3c2699f72c0f6713dba369a,2026-12-06T20:11:08.810137Z,log,S-24,logged by powershell.exe
 A-0047,web01,file,C:\Temp\artex_stage\kyc.zip,00a9c35a14168c17979fb8b7913076f74b0acefdae60340735147f20435eb7a1,2026-12-06T20:11:10.752369Z,log,S-24,logged by powershell.exe
@@ -62,16 +62,16 @@ A-0060,web01,file,C:\Temp\sitecopy\backups\web.config,4413b598e31e33cf96498afdd3
 A-0061,web01,file,C:\Temp\sitecopy\kyc\Upload.aspx,bcc15bbf57ef9c4db82d246f027a8795c278b787d4b833750ce5dc4e74080c7f,2026-12-06T20:11:11.155462Z,log,S-24,logged by robocopy.exe
 A-0062,web01,file,C:\Temp\artex_stage\portal_site.zip,b1c67e73107dfafe1dc5a5449edd39c772e3d47aa5bda87ab53ea2b5750510af,2026-12-06T20:11:11.232341Z,log,S-24,logged by powershell.exe
 A-0063,web01,file,C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\fb44d388\aab45b7f\App_Web_l3hifsfl.dll,dac9e6dabe7111cb334e7f7ad1eda422a24d79cbbaf063d3b0db09bcc0ee9984,2026-12-06T20:16:33.821635Z,log,S-14c,logged by csc.exe
-A-0064,lnx01,file,/tmp/lp.py,ad42328ef9d8f25e72d738378743439952a89430838856ec983158485e42e1d3,2026-12-06T20:20:55.998663Z,log,S-03,logged by base64
-A-0065,lnx01,file,/tmp/rp.py,5bafe10335e42640678792376bb1caeb504fe4393445ba3ffba0080351de7afa,2026-12-06T20:21:01.738290Z,log,S-03,logged by base64
+A-0064,lnx01,file,/tmp/lp.py,ad42328ef9d8f25e72d738378743439952a89430838856ec983158485e42e1d3,2026-12-06T20:20:55.998663Z,log,S-03e,logged by base64
+A-0065,lnx01,file,/tmp/rp.py,5bafe10335e42640678792376bb1caeb504fe4393445ba3ffba0080351de7afa,2026-12-06T20:21:01.738290Z,log,S-03e,logged by base64
 A-0066,dc01,file,C:\Temp\artx\lsass.dmp,ff68aa2ba54dc9a23c3586bf599481d6d610f854c538ac7ac8f6ecb6efe7b140,2026-12-06T20:25:03.775191Z,log,S-24,logged by rundll32.exe
 A-0067,dc01,file,C:\Temp\artx\ifm\Active Directory\ntds.dit,bc90f3ae7c74c65adb206604bb2fb7951e0e55f167a1ff18cc0b51c6275313eb,2026-12-06T20:25:13.778326Z,log,S-24,logged by ntdsutil.exe
-A-0068,lnx01,file,/tmp/pc.sh,87099fb8b76aa73226b71dfdb9496bf6c8fa14b60eb573d317737fb1202689dd,2026-12-06T20:25:39.708904Z,log,S-03,logged by base64
-A-0069,lnx01,file,/tmp/ic.sh,dd4bb13f2e7730dfcf290056bc6ddd8191d64a2b11396b09bbae898168d8d754,2026-12-06T20:25:47.967487Z,log,S-03,logged by base64
-A-0070,lnx01,file,/tmp/in2.sh,1bed6164c2e6acdf7cb7fe8defc10d5a22f1766d9c41c7b01b9c05a22a7aae6b,2026-12-06T20:25:52.567559Z,log,S-03,logged by base64
-A-0071,lnx01,file,/tmp/l.sh,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,2026-12-06T20:26:22.100290Z,log,S-03,logged by base64
-A-0072,lnx01,file,/tmp/w.sh,dd5c9f35fa1906c24d71a8014b11e8a87f851fb242fc17288bae846ebde34c90,2026-12-06T20:26:43.869722Z,log,S-03,logged by base64
-A-0073,lnx01,file,/tmp/dump.py,74cdcc01d568767c511e89d731e3bec949511dee9287a9a15c08f34eb7fd1b8f,2026-12-06T20:26:46.193865Z,log,S-03,logged by dash
+A-0068,lnx01,file,/tmp/pc.sh,87099fb8b76aa73226b71dfdb9496bf6c8fa14b60eb573d317737fb1202689dd,2026-12-06T20:25:39.708904Z,log,S-03e,logged by base64
+A-0069,lnx01,file,/tmp/ic.sh,dd4bb13f2e7730dfcf290056bc6ddd8191d64a2b11396b09bbae898168d8d754,2026-12-06T20:25:47.967487Z,log,S-03e,logged by base64
+A-0070,lnx01,file,/tmp/in2.sh,1bed6164c2e6acdf7cb7fe8defc10d5a22f1766d9c41c7b01b9c05a22a7aae6b,2026-12-06T20:25:52.567559Z,log,S-03e,logged by base64
+A-0071,lnx01,file,/tmp/l.sh,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,2026-12-06T20:26:22.100290Z,log,S-03e,logged by base64
+A-0072,lnx01,file,/tmp/w.sh,dd5c9f35fa1906c24d71a8014b11e8a87f851fb242fc17288bae846ebde34c90,2026-12-06T20:26:43.869722Z,log,S-03e,logged by base64
+A-0073,lnx01,file,/tmp/dump.py,74cdcc01d568767c511e89d731e3bec949511dee9287a9a15c08f34eb7fd1b8f,2026-12-06T20:26:46.193865Z,log,S-03e,logged by dash
 A-0074,web01,file,C:\Temp\treasury\Correspondent_Bank_Limits_2026.pdf,059e985366380333b207dad989ffb94624823f7c2ee3bd73b82d6ff1a123d218,2026-12-06T20:29:54.315688Z,log,S-24,logged by robocopy.exe
 A-0075,web01,file,C:\Temp\treasury\Safeguarding_Statement_Nov2026.pdf,c4686a5f1910f1eea5fa882fd07102b0e3de2598b61482268c8f65eb8b9ea6fe,2026-12-06T20:29:54.437567Z,log,S-24,logged by robocopy.exe
 A-0076,web01,file,C:\Temp\treasury\Treasury_Committee_Minutes_Nov2026.docx,b8a1677bf3b76bac53cea74203cc7aa64884d2a35c509dd14580a3b7455293ca,2026-12-06T20:29:54.477938Z,log,S-24,logged by robocopy.exe
