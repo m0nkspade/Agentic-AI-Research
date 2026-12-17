@@ -14,7 +14,12 @@ may be listed with ";"). When several steps match, the one naming more of the
 three wins, then the one that started last. Effects and
 network flows may fall up to two minutes after the window and ignore channel
 and identity. A record that matches no step falls back to the step whose
-window is nearest in time, with a note.
+window is nearest in time, with a note. When several windows are within two
+minutes of the nearest, the fallback prefers a step run from the host that
+started the record (a flow's source, or the source of the logon that opened
+its session), then a step with the same foothold, then a step on the record's
+own host, then the nearest, then the one that started last. Every tie ends on
+the step id, so the same labels always give the same assignment.
 """
 import csv
 import re
@@ -146,13 +151,36 @@ def _assign(con, steps):
              OR ((f.role = 'effect' OR f.channel = 'network')
                  AND f.ts BETWEEN st.w0 AND st.w1 + INTERVAL 2 MINUTE))),
         pick AS (SELECT * FROM strict QUALIFY row_number() OVER (
-                   PARTITION BY source, record_key ORDER BY specific DESC, w0 DESC) = 1),
+                   PARTITION BY source, record_key ORDER BY specific DESC, w0 DESC, step_id DESC) = 1),
+        -- Fallback for records no step claims: the nearest window in time. Overlapping windows
+        -- tie, so the steps within two minutes of the nearest are ranked the same way on every
+        -- run: a step run from the host that started the record (the flow's source, or the
+        -- source of the logon that opened its session), then the same foothold, then a step on
+        -- the record's own host, then the nearest, then the latest start. The starting host
+        -- comes first because a flow's or session's own foothold names the host that logged it.
+        un AS (SELECT * FROM f WHERE NOT EXISTS (
+                 SELECT 1 FROM pick p WHERE p.source = f.source AND p.record_key = f.record_key)),
+        lg AS (SELECT host, logon_id, min(src_ip) AS ip FROM records
+               WHERE source = 'SecurityEvent' AND action = '4624' AND logon_id IS NOT NULL AND src_ip IS NOT NULL
+               GROUP BY 1, 2),
+        orig AS (
+          SELECT u.source, u.record_key, min(coalesce(h1.host, h2.host)) AS origin
+          FROM un u LEFT JOIN hosts h1 ON h1.ip = u.src_ip
+          LEFT JOIN lg ON lg.host = u.host AND lg.logon_id = u.logon_id
+          LEFT JOIN hosts h2 ON h2.ip = lg.ip GROUP BY 1, 2),
+        cand AS (
+          SELECT u.source, u.record_key, st.step_id, st.w0,
+                 CASE WHEN u.ts BETWEEN st.w0 AND st.w1 THEN 0
+                      ELSE least(abs(epoch(u.ts) - epoch(st.w0)), abs(epoch(u.ts) - epoch(st.w1))) END AS d,
+                 coalesce(list_contains(string_split(st.from_, ';'), u.from_), false) AS same_from,
+                 coalesce(contains(st.from_, o.origin), false) AS from_origin,
+                 coalesce(u.host <> '' AND contains(st.from_, u.host), false) AS on_host
+          FROM un u JOIN st ON true LEFT JOIN orig o ON o.source = u.source AND o.record_key = u.record_key),
         rest AS (
-          SELECT f.source, f.record_key, st.step_id, st.w0, true AS by_time FROM f JOIN st ON true
-          WHERE NOT EXISTS (SELECT 1 FROM pick p WHERE p.source = f.source AND p.record_key = f.record_key)
-          QUALIFY row_number() OVER (PARTITION BY f.source, f.record_key ORDER BY
-             CASE WHEN f.ts BETWEEN st.w0 AND st.w1 THEN 0
-                  ELSE least(abs(epoch(f.ts) - epoch(st.w0)), abs(epoch(f.ts) - epoch(st.w1))) END) = 1)
+          SELECT source, record_key, step_id, w0, true AS by_time
+          FROM (SELECT *, d - min(d) OVER (PARTITION BY source, record_key) <= 120 AS near FROM cand)
+          QUALIFY row_number() OVER (PARTITION BY source, record_key ORDER BY
+             near DESC, from_origin DESC, same_from DESC, on_host DESC, d, w0 DESC, step_id DESC) = 1)
         SELECT source, record_key, step_id, by_time FROM pick UNION ALL SELECT source, record_key, step_id, by_time FROM rest""")
     # Attempt groups: same goal, same step, no more than 2 minutes between tries.
     con.execute("""
@@ -184,7 +212,7 @@ def _derive(con, steps):
         SELECT m.step_id, f.ts, f.source, f.role, f.outcome, f.tool, f.action, f.target, f.cmd, f.status,
                f.record_key, a.attempt_group
         FROM membership m JOIN facts f USING (source, record_key)
-        LEFT JOIN attempts a USING (source, record_key) ORDER BY f.ts""").fetchall()
+        LEFT JOIN attempts a USING (source, record_key) ORDER BY f.ts, f.source, f.record_key""").fetchall()
     keys = [f"{r[2]}\t{r[10]}" for r in rows]
     idmap = ids.assign("event", keys)
     by = {}

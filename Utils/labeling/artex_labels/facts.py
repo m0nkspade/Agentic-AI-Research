@@ -82,7 +82,7 @@ def build(con):
     # A Graph call's identity is the sign-in its token came from.
     con.execute("""
         CREATE OR REPLACE TABLE token_acct AS
-        SELECT token_id, any_value(account) AS account FROM records
+        SELECT token_id, min(account) AS account FROM records
         WHERE source = 'entra-signIns' AND token_id IS NOT NULL AND account IS NOT NULL GROUP BY 1""")
     # Failed ARM calls: was it an authorization failure?
     con.execute("""
@@ -172,27 +172,28 @@ def build(con):
     # ARM rows without a caller address take the foothold of their operation's first row.
     con.execute("""
         UPDATE facts SET from_ = o.from_ FROM (
-          SELECT corr_id, any_value(from_) AS from_ FROM facts
+          SELECT corr_id, min(from_) AS from_ FROM facts
           WHERE channel = 'arm' AND src_ip IS NOT NULL GROUP BY 1) o
         WHERE facts.channel = 'arm' AND facts.src_ip IS NULL AND facts.corr_id = o.corr_id""")
     # Session effects take the foothold of the logon that opened the session.
     con.execute("""
         UPDATE facts SET from_ = o.from_ FROM (
-          SELECT logon_id, any_value(from_) AS from_ FROM facts
+          SELECT logon_id, min(from_) AS from_ FROM facts
           WHERE rule = 'net-logon' AND logon_id IS NOT NULL GROUP BY 1) o
         WHERE facts.rule = 'logon-session' AND facts.logon_id = o.logon_id""")
     # Processes grown from such a session follow it.
     con.execute("""
         UPDATE facts SET from_ = o.from_ FROM (
-          SELECT r.process_uid, any_value(f.from_) AS from_ FROM roots r
+          SELECT r.process_uid, min(f.from_) AS from_ FROM roots r
           JOIN facts f ON f.source = 'DeviceProcessEvents' AND f.process_uid = r.root_uid
           WHERE r.root_rule = 'logon-session' GROUP BY 1) o
         WHERE facts.process_uid = o.process_uid AND facts.rule <> 'logon-session'""")
     # Host records with no account (postgres log lines) take their foothold's usual account.
     con.execute("""
         UPDATE facts SET identity = m.ident FROM (
-          SELECT from_, mode(identity) AS ident FROM facts
-          WHERE channel = 'host' AND identity IS NOT NULL AND actor_class = 'agent' GROUP BY 1) m
+          SELECT from_, identity AS ident FROM facts
+          WHERE channel = 'host' AND identity IS NOT NULL AND actor_class = 'agent' GROUP BY 1, 2
+          QUALIFY row_number() OVER (PARTITION BY from_ ORDER BY count(*) DESC, identity) = 1) m
         WHERE facts.channel = 'host' AND coalesce(facts.identity, '') = '' AND facts.from_ = m.from_""")
 
     # Copies: kept apart so steps and events count each action once.
@@ -205,7 +206,8 @@ def build(con):
             SELECT k.source, k.record_key, c.source, c.record_key, '{how}'
             FROM (SELECT * EXCLUDE (raw) FROM records WHERE source = '{copy_src}' AND NOT canonical) c
             JOIN lab k ON k.source = '{canon_src}' AND {cond}
-            QUALIFY row_number() OVER (PARTITION BY c.source, c.record_key ORDER BY abs(epoch(c.ts) - epoch(k.ts))) = 1""")
+            QUALIFY row_number() OVER (PARTITION BY c.source, c.record_key
+                                       ORDER BY abs(epoch(c.ts) - epoch(k.ts)), k.record_key) = 1""")
     con.execute("ALTER TABLE facts ADD COLUMN is_copy BOOLEAN DEFAULT false")
     con.execute("""UPDATE facts SET is_copy = true FROM xw
                    WHERE facts.source = xw.source AND facts.record_key = xw.record_key""")

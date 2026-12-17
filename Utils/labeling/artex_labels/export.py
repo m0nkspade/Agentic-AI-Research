@@ -93,7 +93,7 @@ def run():
 
 def _crosswalk(con):
     """Copies of labelled canonical records (table xw, built by facts.build)."""
-    rows = con.execute("SELECT * FROM xw ORDER BY canon_source, canon_key").fetchall()
+    rows = con.execute("SELECT * FROM xw ORDER BY canon_source, canon_key, source, record_key").fetchall()
     canon_keys = [f"{r[0]}\t{r[1]}" for r in rows]
     idmap = ids.assign("event", sorted(set(canon_keys)))
     out = [{"label_id": idmap[f"{r[0]}\t{r[1]}"], "source": r[2], "record_key": r[3], "matched_by": r[4]}
@@ -161,7 +161,7 @@ def _indicators(con):
             AND f.hash IS NOT NULL AND f.action IN ('FileCreated', 'FileModified', 'FileRenamed')
           UNION ALL SELECT f.target, 'file', f.ts, f.source FROM a f WHERE f.source = 'DeviceFileEvents'
             AND f.target IS NOT NULL AND f.action IN ('FileCreated', 'FileRenamed'))
-        SELECT indicator, type, min(ts), arg_min(source, ts), count(*) FROM v GROUP BY 1, 2 ORDER BY 3""").fetchall()
+        SELECT indicator, type, min(ts), first(source ORDER BY ts, source), count(*) FROM v GROUP BY 1, 2 ORDER BY 3, 2, 1""").fetchall()
     derived = [{"indicator": mask(r[0]), "type": r[1], "first_seen_utc": _iso(r[2]), "first_source": r[3],
                 "records": r[4]} for r in rows]
     seeds = {config.AGENT_IP: "seed"}
@@ -194,7 +194,7 @@ def _artefacts(con):
         UNION ALL
         SELECT host, 'service', regexp_extract(cmd, '(?i)\\bcreate\\s+"?([^\\s"]+)', 1), NULL, ts, step_id, 'sc create'
         FROM a WHERE source = 'DeviceProcessEvents' AND (process = 'sc.exe' AND cmd ILIKE '% create %')
-        ORDER BY ts""").fetchall()
+        ORDER BY ts, type, host, name, hash""").fetchall()
     keys = [f"{r[1]}|{r[0]}|{r[2]}" for r in rows]
     idmap = ids.assign("artefact", list(dict.fromkeys(keys)))
     seen, derived = set(), []

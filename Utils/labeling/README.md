@@ -84,7 +84,11 @@ ingest → propose → review → steps → sweep / sample → export → check
 4. **`./labels steps`** drafts attack steps from the accepted agent records into
    `steps.draft.csv`, and into `steps.csv` the first time. After that, `steps.csv` is
    yours: edit windows, merge or split steps, and fill in tactic, technique and objective.
-   Export only refreshes its derived columns.
+   Export only refreshes its derived columns. A record that no step's window, foothold
+   and identity claim goes to the nearest window in time, and its label gets the note
+   "step assigned by time only". Where windows overlap, that fallback prefers a step run
+   from the host that started the record, then the same foothold, then the record's own
+   host. The same labels and steps always give the same assignment.
 5. **`./labels sweep [--host H] [--min N]`** shows 5-minute bins of activity in the run
    window that nobody has labelled. Use it to find what the rules missed (guide: Pass 2).
 6. **`./labels sample`** draws `benign_sample.csv`, a fixed random sample of records no
