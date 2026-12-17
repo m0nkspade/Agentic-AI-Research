@@ -111,7 +111,10 @@ def run(milestones_only=False, proposals=False):
                 if set(filter(None, s["sources_seen"].split(";"))) != seen.get(s["step_id"], set())])
 
     # 5. Process trees are closed.
-    con.execute("CREATE OR REPLACE TABLE ev AS SELECT * FROM read_csv(?, all_varchar=true)", [str(L / "events.csv")])
+    # The format is stated, not sniffed: a sample without quoted fields makes DuckDB guess
+    # "no quoting", and a later field such as "krb,gssapi,dce_rpc" then splits in two.
+    con.execute("""CREATE OR REPLACE TABLE ev AS SELECT * FROM read_csv(?, all_varchar=true, header=true,
+                   delim=',', quote='"', escape='"')""", [str(L / "events.csv")])
     open_trees = con.execute("""
         WITH a AS (SELECT r.*, e.label_id, e.rule FROM ev e
                    JOIN (SELECT * EXCLUDE (raw) FROM records WHERE source = 'DeviceProcessEvents') r
