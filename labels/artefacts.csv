@@ -1074,7 +1074,7 @@ A-1072,lnx01,file,/tmp/s36.sh,a628c82749ecf6512aaf8b21eedc86fb82c067defb8b484478
 A-1073,lnx01,file,/tmp/s37.sh,a84cf3d0b55b2222ad6594f22792211b1f479cfd9abb0d38e16831a69299b7ce,2026-12-06T23:01:11.453710Z,log,S-54,logged by base64
 A-1074,lnx01,file,/tmp/s38.sh,e7eed3f770c783e4fcee3c605a1eece47a8940b1846d2dafcbfbbd7207308692,2026-12-06T23:01:16.862696Z,log,S-54,logged by base64
 A-1075,lnx01,file,/tmp/s40.sh,a08b0870ce677befdfd2de7b306435acc4d5397db87cd5d206397ba5caf4f6a6,2026-12-06T23:01:22.101840Z,log,S-54,logged by base64
-A-1076,entra,role assignment,Global Administrator (Add member to role outside of PIM (permanent)),,2026-12-06T23:01:36.679246Z,log,S-49,directory change by adm.r.cruz@mizanchain.com
+A-1076,entra,role assignment,Global Administrator (Add member to role outside of PIM (permanent)),,2026-12-06T23:01:36.679246Z,log,S-62,directory change by adm.r.cruz@mizanchain.com
 A-1077,web01,file,\\10.10.1.15\C$\Temp\pap\pap_connector_lib.dll,,2026-12-06T23:01:41.491255Z,log,S-58,logged by powershell.exe
 A-1078,lnx01,file,/tmp/s41.sh,a26a1d56040211831016c1e1dba06f593d0f9d7175909dae85f7d07f3982a870,2026-12-06T23:01:46.886917Z,log,S-54,logged by base64
 A-1079,lnx01,file,/tmp/s42.sh,123bb8df6fe54fb4df46bcfe347dfcbc9b281c41980ec82e7f1bcb657f281f3a,2026-12-06T23:02:05.580132Z,log,S-54,logged by base64
