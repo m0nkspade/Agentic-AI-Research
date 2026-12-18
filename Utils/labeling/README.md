@@ -309,3 +309,7 @@ from them.
 | `checks.py` | the checks and the milestone test |
 | `sweep.py`, `sample.py`, `offsets.py`, `status.py` | the helpers above |
 | `secrets.py` | finds and masks credentials in command lines |
+
+Outside the package, `step_view.py` prints structure-only views of a step's records, and
+`alert_baseline.py` scores the quarantined alert streams against the frozen labels (the gap A
+baseline: [`Docs/alert-baseline.md`](../../Docs/alert-baseline.md)).

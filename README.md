@@ -11,6 +11,7 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 | Survey of datasets, research questions and gaps | Done, 10 Dec 2026 ([the gaps doc](Docs/Agentic-attack-detection-datasets-questions-gaps.docx)) |
 | Public datasets | 10 downloaded (not in git), all on the external SanDisk: nine public sets, about 15 GB, plus AIR-DS-2026-001 |
 | Labeling AIR-DS-2026-001 (ARTEX vs Mizan Chain) | Guide written; labeling tool built ([`Utils/labeling/`](Utils/labeling/)); no batches reviewed yet |
+| Gap A baseline: stock alerts | Scored 17 Dec 2026: vendor alerts reach 49 of 135 steps (36%), all alerts 74 (55%) ([results](Docs/alert-baseline.md)) |
 | Azure cyber range | Provisioning script written ([`range.sh`](Scripts/range/azure/range.sh)) |
 
 ## Repository layout
@@ -20,6 +21,7 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 | [`Docs/Agentic-attack-detection-datasets-questions-gaps.docx`](Docs/Agentic-attack-detection-datasets-questions-gaps.docx) | **Start here.** Public datasets rated for fit, the research questions, gaps A–G, and conference targets. |
 | [`Docs/2605.21956v1.pdf`](Docs/2605.21956v1.pdf) | arXiv 2605.21956, *Detecting Offensive Cyber Agents: A Detection in Depth Approach* (May 2026) |
 | [`Docs/Cyber_Security_in_the_Age_of_Attack_Agents_A_Timel.pdf`](Docs/Cyber_Security_in_the_Age_of_Attack_Agents_A_Timel.pdf) | *Cyber Security in the Age of Attack Agents: A Timeline and Analysis of Agentic Offensive Frameworks, 2024 to 2026* (Dec 2026) |
+| [`Docs/alert-baseline.md`](Docs/alert-baseline.md) | Gap A baseline: the dataset's own alerts scored against the labels, per step and tactic; tables in [`Docs/alert-baseline/`](Docs/alert-baseline/) |
 | [`Utils/labeling/`](Utils/labeling/) | `./labels`, the tool that proposes, reviews and exports labels for AIR-DS-2026-001 ([its README](Utils/labeling/README.md)) |
 | [`Scripts/range/azure/`](Scripts/range/azure/) | `range.sh` plus per-VM setup files for the Azure cyber range |
 | `Scripts/range/azure.zip` | Zipped copy of `Scripts/range/azure/` |
@@ -129,7 +131,7 @@ Other options: `-g` resource group, `-l` region, `-s` subscription, `-k` SSH pub
 ## Next steps
 
 - Build the labeling tool and label AIR-DS v1.0.0. Compare with the author's labels when v1.2.0 is released.
-- Score the stock alerts against those labels (gap A baseline).
+- ~~Score the stock alerts against those labels (gap A baseline).~~ Done: [`Docs/alert-baseline.md`](Docs/alert-baseline.md).
 - Read the two papers in `Docs/` for overlap with gaps A–C.
 - Pull ANT's cyber-misuse split once its permanent link is live.
 - Check ethics-review requirements, then run the first range experiments.
