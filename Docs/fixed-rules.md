@@ -55,7 +55,7 @@ way the stock alerts were scored in [Gap A baseline](alert-baseline.md).
 | Rules | 64, in `Utils/fixed_rules/rules/`, one Sigma-style YAML file each: title, logic in words, references, log sources, ATT&CK, level, false positives, and a DuckDB query over the store's normalised records |
 | Sources | 42, in [fixed-rules/sources.csv](fixed-rules/sources.csv), each with title, publisher, URL, publication date and how the date was read. Published between 5 Dec 2017 and 6 Dec 2026 (the SigmaHQ commit pinned at 02:32 UTC); ten are ARTEX reports from 21 Oct to 5 Dec 2026 |
 | Engine | `Utils/fixed_rules/fixed_rules.py`: builds shared views (process starts from MDE, Sysmon, 4688 and auditd; script blocks and transcripts; network connections), runs every rule, groups hits into alerts and scores them with `alert_baseline.py`'s own label loading and matching |
-| Freeze | Commit `9fd4c14`, before the first scoring run. One post-scoring fix (FR-49) in its own commit, `7d4b371` |
+| Freeze | Commit `9fd4c14`, before the first scoring run. Two post-scoring fixes, each in its own commit: FR-49's query (`7d4b371`) and the log-source lists of FR-26, FR-27 and FR-33 (`ffca865`) |
 
 The rules were written from the guidance and the log schemas, and tested only on records
 before the run (the `check` mode limits every view to records before 18:42). Changes made
@@ -99,8 +99,8 @@ The same as the [Gap A baseline](alert-baseline.md#method), so the two can be co
 
 ## Results
 
-Scores are from the frozen rules (commit `9fd4c14`). The post-scoring fix changes no step
-count; see [Post-scoring fix](#post-scoring-fix).
+Scores are from the frozen rules (commit `9fd4c14`). The two post-scoring fixes change no step
+count; see [Post-scoring fixes](#post-scoring-fixes).
 
 ### Per tactic
 
@@ -354,9 +354,14 @@ so dropping any one of them loses nothing. MDE process events, the gateway, Entr
 the Kubernetes audit log are the ones the rules cannot do without. The lost steps per source
 are in [fixed-rules/log-sources.csv](fixed-rules/log-sources.csv).
 
-### Post-scoring fix
+After the [post-scoring fixes](#post-scoring-fixes), Syslog is read by 29 rules and
+PSTranscript_CL, triage-powershell and triage-windows-powershell by 21 each. Dropping
+entra-signIns loses 9 steps, not 10, because FR-49 now also reaches S-117 through Graph. No
+other count changes.
 
-While checking the rules that never fired, FR-49 turned out to be unable to fire: it looked
+### Post-scoring fixes
+
+**Fix 1: FR-49's query.** While checking the rules that never fired, FR-49 turned out to be unable to fire: it looked
 for app-only Graph calls with `UserId IS NULL`, but the store records an empty string for them.
 The fix (`nullif(UserId, '') IS NULL`, commit `7d4b371`) changes nothing else. Scores before
 and after:
@@ -369,8 +374,26 @@ and after:
 | Run alerts (agent / non-agent / unattributed) | 307 (238 / 17 / 52) | 308 (239 / 17 / 52) |
 | Alerts before the run | 425 | 425 |
 
-S-117 was already reached by FR-48. The rescored files are in
-[fixed-rules/post-scoring-fix/](fixed-rules/post-scoring-fix/) (without the ablation).
+S-117 was already reached by FR-48.
+
+**Fix 2: log-source lists of FR-26, FR-27 and FR-33.** A rule's `log_sources` decides only
+which rules the ablation reruns when a source is dropped. Three lists did not match their
+queries. FR-26 and FR-27 read the shared process table, which includes auditd process starts
+from Syslog, without listing Syslog. FR-33 listed the three PowerShell script sources but reads
+only the process table. Commit `ffca865` corrects the lists and changes no query. None of the
+three rules had hits from a source it did not list, so no score moves:
+
+| | Frozen | After both fixes |
+|---|---|---|
+| Steps, any level / medium or high | 125 / 104 | 125 / 104 |
+| Rules reading Syslog | 27 | 29 |
+| Rules reading PSTranscript_CL, triage-powershell, triage-windows-powershell | 22 each | 21 each |
+| Steps lost when one source is dropped | as in the ablation table | the same, except entra-signIns 9 (an effect of fix 1, not fix 2) |
+
+A check over all 64 rules now finds each listing exactly the sources its query reads.
+
+The rescored files after both fixes, ablation included, are in
+[fixed-rules/post-scoring-fix/](fixed-rules/post-scoring-fix/).
 
 ## Label gaps the rules point to
 
