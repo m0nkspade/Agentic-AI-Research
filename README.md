@@ -20,8 +20,8 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 | Path | What it is |
 |---|---|
 | [`Docs/Agentic-attack-detection-datasets-questions-gaps.docx`](Docs/Agentic-attack-detection-datasets-questions-gaps.docx) | **Start here.** Public datasets rated for fit, the research questions, gaps A–G, and conference targets. |
-| [`Docs/2605.21956v1.pdf`](Docs/2605.21956v1.pdf) | arXiv 2605.21956, *Detecting Offensive Cyber Agents: A Detection in Depth Approach* (May 2026) |
-| [`Docs/Cyber_Security_in_the_Age_of_Attack_Agents_A_Timel.pdf`](Docs/Cyber_Security_in_the_Age_of_Attack_Agents_A_Timel.pdf) | *Cyber Security in the Age of Attack Agents: A Timeline and Analysis of Agentic Offensive Frameworks, 2024 to 2026* (Dec 2026) |
+| [`Docs/Sources/2605.21956v1.pdf`](Docs/Sources/2605.21956v1.pdf) | arXiv 2605.21956, *Detecting Offensive Cyber Agents: A Detection in Depth Approach* (May 2026) |
+| [`Docs/Sources/Cyber_Security_in_the_Age_of_Attack_Agents_A_Timel.pdf`](Docs/Sources/Cyber_Security_in_the_Age_of_Attack_Agents_A_Timel.pdf) | *Cyber Security in the Age of Attack Agents: A Timeline and Analysis of Agentic Offensive Frameworks, 2024 to 2026* (Dec 2026) |
 | [`Docs/alert-baseline.md`](Docs/alert-baseline.md) | Gap A baseline: the dataset's own alerts scored against the labels, per step and tactic; tables in [`Docs/alert-baseline/`](Docs/alert-baseline/) |
 | [`Docs/fixed-rules.md`](Docs/fixed-rules.md) | Detector 2: rules written from guidance published before the run, scored the same way; sources and tables in [`Docs/fixed-rules/`](Docs/fixed-rules/), rules and engine in [`Utils/fixed_rules/`](Utils/fixed_rules/) |
 | [`Utils/labeling/`](Utils/labeling/) | `./labels`, the tool that proposes, reviews and exports labels for AIR-DS-2026-001 ([its README](Utils/labeling/README.md)) |
