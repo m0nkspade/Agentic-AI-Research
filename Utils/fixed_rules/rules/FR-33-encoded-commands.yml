@@ -1,10 +1,10 @@
 id: FR-33
 title: Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)
-status: frozen
+status: frozen, post-scoring fix
 date: 2026-12-18
 references: [cisa-2024-lotl, sigmahq-rules-pinned, unit42-2026-agentic-attacks, msft-2026-storm-3358-artex]
 attack: [T1027, T1140, T1059]
-log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog]
 level: medium
 logic: |
   PowerShell started with -EncodedCommand (any abbreviation) and a base64 argument,
@@ -18,3 +18,6 @@ query: |
      OR regexp_matches(lower(cmd), 'frombase64string')
      OR regexp_matches(lower(cmd), 'base64\s+(-d|--decode|-di)\b[^|]*\|\s*(ba|da|z|k)?sh\b|base64\s+(-d|--decode)[^|]*\|\s*python|echo\s+[a-z0-9+/=]{40,}\s*\|\s*base64')
      OR regexp_matches(lower(cmd), 'python[0-9.]*\s+-c\s.*(b64decode|decodebytes|zlib\.decompress|codecs\.decode).*(exec|eval)\(|python[0-9.]*\s+-c\s.*(exec|eval)\(.*(b64decode|decodebytes|zlib\.decompress)')
+# Post-scoring fix 2 (2026-12-18, metadata only): the query reads only proc, not the
+# PowerShell script sources, so triage-powershell, PSTranscript_CL and
+# triage-windows-powershell are removed from log_sources. The query is unchanged.

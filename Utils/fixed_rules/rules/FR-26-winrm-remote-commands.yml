@@ -1,10 +1,10 @@
 id: FR-26
 title: Commands run through a remote PowerShell (WinRM) session
-status: frozen
+status: frozen, post-scoring fix
 date: 2026-12-18
 references: [jpcert-2017-lateral, sigmahq-rules-pinned, elastic-detection-rules-pinned]
 attack: [T1021.006, T1059.001]
-log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog]
 level: medium
 logic: |
   A process started by wsmprovhost.exe, the WinRM plug-in host that runs every remote
@@ -15,3 +15,6 @@ falsepositives: |
 query: |
   SELECT source, record_key, ts, host AS entity FROM proc
   WHERE parent_process = 'wsmprovhost.exe' AND coalesce(process, '') NOT IN ('conhost.exe', 'wsmprovhost.exe')
+# Post-scoring fix 2 (2026-12-18, metadata only): the query reads proc, which includes
+# Linux process starts from auditd (Syslog), so Syslog is added to log_sources. The query
+# is unchanged; the rule has no Syslog hits, so no score changes.

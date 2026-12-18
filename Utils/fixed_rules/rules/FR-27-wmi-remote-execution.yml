@@ -1,10 +1,10 @@
 id: FR-27
 title: WMI provider host starts a command interpreter (WMI remote execution)
-status: frozen
+status: frozen, post-scoring fix
 date: 2026-12-18
 references: [jpcert-2017-lateral, cisa-2023-aa23-144a-volt-typhoon, cisa-2022-aa22-277a]
 attack: [T1047, T1021]
-log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog]
 level: medium
 logic: |
   WmiPrvSE.exe starting cmd, PowerShell or a script host: the trace of Win32_Process.Create used
@@ -15,3 +15,6 @@ query: |
   SELECT source, record_key, ts, host AS entity FROM proc
   WHERE parent_process = 'wmiprvse.exe'
     AND regexp_matches(coalesce(process, ''), '^(cmd|powershell|pwsh|rundll32|mshta|cscript|wscript|regsvr32|certutil|bitsadmin)\.exe$')
+# Post-scoring fix 2 (2026-12-18, metadata only): the query reads proc, which includes
+# Linux process starts from auditd (Syslog), so Syslog is added to log_sources. The query
+# is unchanged; the rule has no Syslog hits, so no score changes.
