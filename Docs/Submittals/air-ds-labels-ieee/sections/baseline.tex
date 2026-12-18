@@ -14,7 +14,7 @@ not a stock baseline. \emph{Tripwires} are rules-of-engagement stop conditions, 
 \emph{noise} covers Suricata decoder events, Zeek \texttt{weird} records and sample alerts.
 Only the first two families count as detections.
 
-\subsection{Matching alerts to records}
+\subsection{Matching alerts to records}\label{sec:matching}
 An alert is tied to labelled records (and their crosswalk copies) through the strongest of six
 tiers: the record's own document id; Zeek's connection uid; Defender process evidence (host,
 pid and start time within \SI{2}{s}); a Suricata 4-tuple inside a labelled connection's span;
@@ -110,6 +110,64 @@ calls with managed-identity tokens, listing storage keys and starting Run Comman
 deployment identity, a compromised helpdesk account checking its own roles, an MFA-blocked
 sign-in, and the connector application reading the CEO's mailbox, SharePoint and OneDrive.
 Most are legitimate API calls made with stolen or misused identities.
+
+\subsection{Why coverage is low}\label{sec:why}
+Coverage depends less on the tactic than on the path the agent acted through
+(Table~\ref{tab:why}). The script \texttt{coverage\_breakdown.py} in the release reproduces
+every figure in this subsection.
+
+\begin{table}[t]
+  \centering
+  \caption{Steps reached by alerts, by the foothold the agent acted from (strict tiers).}
+  \label{tab:why}
+  \footnotesize
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Foothold & Steps & Vendor & Any \\
+    \midrule
+    \texttt{lnx01} PostgreSQL shell & 15 & 11 (73\%) & 14 (93\%) \\
+    \texttt{web01} web shell & 7 & 5 (71\%) & 5 (71\%) \\
+    Azure Run Command & 52 & 20 (38\%) & 30 (58\%) \\
+    Internet (agent's address) & 30 & 7 (23\%) & 15 (50\%) \\
+    Kubernetes (pod or kubelet) & 19 & 4 (21\%) & 5 (26\%) \\
+    Cloud identity (Entra, Graph, ARM) & 10 & 2 (20\%) & 3 (30\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph*{Malware-shaped footholds are caught; control planes are not}
+A shell spawned by a database server or a web server is what endpoint detection is built for:
+73\% and 71\% of those steps raised a vendor alert. Azure Run Command is the platform's own
+management channel---scripts run as \texttt{SYSTEM} under the Azure agent, as administrators'
+scripts do. Vendor alerts reached 10 of the 15 Run Command steps whose main tactic is Credential
+Access, nearly all through known tools (Mimikatz, LSASS dumping, certificate-abuse tools), but
+only 3 of the 18 whose main tactic is Discovery. Steps acting through Entra ID were reached by vendor alerts
+19\% of the time and the two ARM-only steps not at all: they are well-formed API calls made
+with valid tokens. Commands sent straight to the kubelet bypass the Kubernetes API server's
+audit log, and Falco raised none of its 24 alerts during the run.
+
+\paragraph*{Reads are tuned out}
+Discovery is the agent's commonest tactic and consists of listing, reading and querying, which
+any enterprise does constantly. Stock content is tuned for precision---237 of 238 Defender XDR
+alerts during the run fell on the agent---and pays for it in recall on exactly this activity.
+
+\paragraph*{Short and failed steps leave little to match}
+Vendor alerts reached 21\% of steps with at most ten agent records against 63\% of steps with
+more than \num{1000}, and 21\% of failed steps. The agent probes heavily (\num{5553} attempt
+groups); many steps are a handful of requests.
+
+\paragraph*{The step measure is strict}
+Step coverage is a floor by design. Merging steps from the same foothold that are at most ten
+minutes apart gives 64 episodes, of which vendor alerts reached 30 (47\%) and any alert 40
+(62\%). Weighted by volume, 69\% of agent records lie in steps a vendor alert reached, and
+79\% in steps any alert reached. Strict matching also excludes rules that report only a long
+query window (\S\ref{sec:matching}), and packet capture for the Windows hosts ends at 23:48,
+21 minutes before the run does.
+
+\paragraph*{Alerted is not scoped}
+An analyst had a first alert within four minutes and a stock one within 26. What the alerts
+could not give was the scope: the cloud takeover, the theft of Kubernetes tokens and the
+mailbox reads raised nothing (Fig.~\ref{fig:timeline}).
 
 \subsection{Time to detect}
 The first alert on the agent came \SI{3}{min}~\SI{52}{s} after its first request: a custom

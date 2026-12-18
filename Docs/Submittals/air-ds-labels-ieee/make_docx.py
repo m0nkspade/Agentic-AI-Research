@@ -26,7 +26,7 @@ CONF_LONG = ("Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discove
 RUNNING_AUTHORS = "J. Zuniga"
 
 FIG = {"fig:attackpath": 1, "fig:pipeline": 2, "fig:timeline": 3, "fig:tactics": 4}
-TAB = {"tab:files": 1, "tab:sources": 2, "tab:coverage": 3}
+TAB = {"tab:files": 1, "tab:sources": 2, "tab:coverage": 3, "tab:why": 4}
 CHART = {"fig:timeline": "figures/chart-timeline.png", "fig:tactics": "figures/chart-tactics.png"}
 REFS_MARK = "REFSGOHERE"
 
@@ -42,7 +42,8 @@ FRONT = {"Abstract": ("AbsHead", "ABSTRACT", "Abstract"),
          "Keywords": ("KeyWordHead", "KEYWORDS", "KeyWords"),
          "References": ("ReferenceHead", "REFERENCES", None)}
 # Column widths (twips) per table, in document order; each sums to one column, 4,800 (3.33 in).
-TABLE_COLS = [[1150, 750, 2900], [3700, 1100], [1230, 500, 750, 750, 750, 820]]
+TABLE_COLS = [[1150, 750, 2900], [3700, 1100], [1230, 500, 750, 750, 750, 820],
+              [2300, 500, 1000, 1000]]
 
 
 def read(p):

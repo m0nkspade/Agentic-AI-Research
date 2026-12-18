@@ -10,7 +10,8 @@ rules, accepted in reviewed batches, and verified by eight automated checks; the
 before any detector output was examined. Using them, we score every alert stream the
 environment produced. Stock vendor alerts reached 49 of 135 steps (36\%), and only 29 (21\%)
 through evidence tied to the exact record; adding analytics written by the range builder
-raises coverage to 55\%. Discovery, the agent's most frequent tactic, was the blind spot (25\%
+raises coverage to 55\%. Footholds that behaved like malware were caught; actions through cloud
+identities, Azure Run Command and the Kubernetes kubelet mostly were not. Discovery, the agent's most frequent tactic, was the blind spot (25\%
 of steps), and the first stock alert came 25 minutes after the agent's first request, after a
 web shell was already in place. We release the labels, tooling and baseline to make
 agentic-intrusion detection measurable.
