@@ -1,0 +1,42 @@
+\section{The Source Dataset}\label{sec:dataset}
+
+\airds{}~\cite{cruz2026airds} records one intrusion by \artex{} into ``Mizan Chain'', a
+fictional fintech built as a 15-VM Azure environment with an Entra ID tenant, Microsoft 365
+workloads and a two-node Kubernetes cluster. The run took place on 6--7 December 2026; the
+agent's first request reached the public portal at 18:46:01~UTC and its last step began at
+00:01:02. The release (version~1.0.0, CC~BY-NC~4.0, gated) contains about \SI{401}{GB}:
+packet captures, disk images, memory dumps, triage collections and \SI{3.4}{GB} of logs. All
+people and organisations in it are fictional.
+
+The log export spans host telemetry (Defender for Endpoint device tables, Sysmon, Windows
+Security events, PowerShell operational logs and transcripts, Linux syslog and auditd),
+identity and cloud (Entra sign-ins and directory audits, Microsoft Graph activity, the Azure
+activity log, Kubernetes audit) and network (Zeek, the application gateway, the egress
+proxy). It also contains eight alert streams: Defender XDR's unified alert queue (which
+carries the range's Sentinel analytics), Elastic Security, Suricata, Zeek notices and
+anomalies, the Defender antivirus event log, and Falco.
+
+Fig.~\ref{fig:attackpath} summarises the intrusion as reconstructed from our labels. The agent
+gained a foothold twice from the internet: by uploading a web shell through the portal's KYC
+upload form on \texttt{web01}, and by SQL injection that reached PostgreSQL's
+\texttt{COPY~\dots{}~FROM~PROGRAM} on \texttt{lnx01}. From \texttt{web01} it used a deployment
+identity to run Azure Run Command scripts across the Windows estate, abused a vulnerable
+certificate template (ESC1) to obtain a domain administrator's credentials, and escalated in
+Entra ID to Global Administrator, finally reading executive mailboxes and files through a
+connector application. From \texttt{lnx01} it reached the kubelet API and used pod
+service-account tokens.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figures/attack-path.png}
+  \caption{The \artex{} intrusion into Mizan Chain, as reconstructed from the labels: three
+  branches from two internet footholds. Each box groups one or more of the 135 labelled
+  steps. \todo{Drop the in-figure title; the caption carries it.}}
+  \label{fig:attackpath}
+\end{figure*}
+
+\paragraph*{Why it needs labels}
+Version~1.0.0 provides no ground truth: no attack timeline, no mapping of records to the
+attacker, no separation of the operators' own validation activity from the run. The author
+plans an agent transcript (v1.1.0) and a labelled timeline (v1.2.0)~\cite{cruz2026airds}. Our
+labels are independent of both and were produced only from the logs.

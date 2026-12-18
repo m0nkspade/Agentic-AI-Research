@@ -1,0 +1,35 @@
+\section{Background and Related Work}\label{sec:related}
+
+\paragraph*{Agentic offensive frameworks in the wild}
+Bellekens~\cite{bellekens2026age} compiles 51 public events from October 2024 to December
+2026 and shows the gap between a framework's first public naming and a government alert
+shrinking from about a year to about five weeks; for \artex{} it ran from 7 October to 13
+November 2026. Industry reports describe \artex{} campaigns against finance, software supply
+chains and cloud tenants~\cite{crowdstrike2026korea,microsoft2026storm0940,
+checkpoint2026autopilot,datadog2026artex,amazon2026artex}. Unit~42 reports a median gap
+between commands of \SI{1.4}{s} for agents against \SI{23.9}{s} for human
+operators~\cite{unit42_2026trends}, the kind of behavioural signal defenders are urged to use.
+These reports describe what was seen. None of them evaluates a detector against labelled
+activity.
+
+\paragraph*{Defending against attack agents}
+Mittelsteadt et al.~\cite{mittelsteadt2026detecting} argue that detection should be the
+priority among defensive layers and propose a detection-in-depth architecture (agent
+identities, automated triage, agent honeypots, an alert standard), without an empirical
+evaluation. Roh et al.~\cite{roh2026gingerbread} lure attacking agents into an isolated shadow
+copy using source-planned honeypots; against \artex{} on CVE-Bench, real compromises fell
+from 20/40 to 0/40. Deception and misdirection~\cite{soosahabi2026misdirection} change what the
+agent achieves; our question is what a defender's existing telemetry sees.
+
+\paragraph*{Datasets}
+Agent-traffic data such as ANT~\cite{ant2026} records coding agents, but only 416 of its
+\num{3114} episodes are cyber misuse, all against OWASP Juice Shop. Honeypot corpora capture
+LLM agents as SSH operators or internet scanners~\cite{dtu2026honey,reworr2024honeypot,
+ctu2026honeyllm}. Classic enterprise intrusion datasets---DARPA
+OpTC~\cite{optc}, LANL~\cite{lanl}, AIT-LDS~\cite{ait2022}, CSE-CIC-IDS2018~\cite{cicids2018}
+and BOTSv3~\cite{botsv3}---have the multi-source telemetry a SOC sees, but their attackers
+are human or scripted. \airds{}~\cite{cruz2026airds} is the only one that combines a real
+agentic attacker with enterprise telemetry, which is why we label it.
+
+\todo{Position against any 2026 agent-detection evaluations found in the venue's recent
+proceedings; verify the dataset citations at their URLs (most lack author lists).}

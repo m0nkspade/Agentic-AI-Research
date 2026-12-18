@@ -1,0 +1,31 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{libertine}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\newlength\colw\setlength\colw{3.5in}
+\begin{document}
+\begin{tikzpicture}
+  \begin{axis}[
+      width=\colw, height=6.2cm,
+      xlabel={Minutes since the agent's first request},
+      xmin=-5, xmax=320,
+      ymin=-0.7, ymax=11.7,
+      ytick={0,...,11},
+      yticklabels={Recon.,Initial Access,Execution,Persistence,Priv.\ Esc.,Def.\ Evasion,
+                   Cred.\ Access,Discovery,Lateral Mov.,Collection,C2,Exfiltration},
+      y dir=reverse,
+      tick label style={font=\scriptsize},
+      label style={font=\footnotesize},
+      grid=major, grid style={gray!20},
+      legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=3,
+                    draw=none},
+      scatter/classes={
+        0={mark=o, draw=gray},
+        1={mark=triangle*, fill=orange, draw=orange!70!black},
+        2={mark=*, fill=blue!60!black, draw=blue!60!black}},
+    ]
+    \addplot[scatter, only marks, scatter src=explicit symbolic, mark size=1.7pt]
+      table[col sep=comma, x=start_min, y=tactic_idx, meta=cls]{../data/step_timeline.csv};
+    \legend{No alert (strict), Custom rule only, Vendor alert}
+  \end{axis}
+  \end{tikzpicture}
+\end{document}

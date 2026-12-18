@@ -1,0 +1,68 @@
+% Labelled release of AIR-DS-2026-001 and a stock-alert baseline.
+% IEEE conference format (IEEEtran). Build: tectonic main.tex   (or latexmk -pdf main.tex)
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% ---- anonymity switch: \anontrue for double-blind submission -----------------
+\newif\ifanon
+\anonfalse   % KDD D&B is single-blind
+
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\sisetup{group-separator={,},group-minimum-digits=4}
+
+% Draft notes. Before submission: \renewcommand{\todo}[1]{}
+\newcommand{\todo}[1]{\textcolor{orange}{[TODO: #1]}}
+\newcommand{\artex}{ARTEX}
+\newcommand{\airds}{AIR-DS-2026-001}
+\newcommand{\stp}[1]{\texttt{S-#1}}
+
+\begin{document}
+
+\title{Who Caught the Agent? Record-Level Labels for the First Public LLM-Agent Intrusion, and What Stock Alerts Missed}
+
+\ifanon
+\author{\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{Submission under double-blind review}}
+\else
+\author{\IEEEauthorblockN{Joshua Zuniga}
+\IEEEauthorblockA{\todo{affiliation}\\
+\todo{email}}}
+\fi
+
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+intrusion detection, LLM agents, agentic attacks, security datasets, MITRE ATT\&CK, alert evaluation
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/dataset}
+\input{sections/method}
+\input{sections/labels}
+\input{sections/baseline}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
+\end{document}

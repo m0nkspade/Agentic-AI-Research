@@ -1,0 +1,37 @@
+\section{Datasheet}\label{app:datasheet}
+Answers to the main questions of the datasheets-for-datasets template~\cite{gebru2021datasheets}.
+
+\paragraph*{Motivation}
+To make the only public telemetry of a real LLM-agent intrusion usable for evaluating
+detectors. Created by the author, independently of the source's author. \todo{funding}.
+
+\paragraph*{Composition}
+One row per labelled record of \airds{} (\num{144346}): source, source record key, time,
+host, actor class, role, step, attempt group, outcome, error kind, tool, confidence, rule and
+reviewer. Separate tables hold 135 steps, \num{1272} artefacts, \num{2311} indicators,
+\num{52148} cross-source copies and 136 review decisions. No source content is included
+beyond host, account and tool names needed to read a label; credential values are excluded and
+checked for. All people and organisations are fictional.
+
+\paragraph*{Collection and labelling}
+Labels were proposed by deterministic rules over the normalised logs and accepted in batches
+by one reviewer (\S\ref{sec:method}). Steps were split and mapped to ATT\&CK by hand, with AI
+assistance in proposing splits. Alert streams were withheld from labelling. Labels were frozen
+before any detector output was examined.
+
+\paragraph*{Preprocessing}
+Exact re-collections in the source were dropped and counted; no clock offsets were applied
+(measured offsets were within a few milliseconds).
+
+\paragraph*{Uses}
+Evaluating and comparing intrusion detectors, studying agent behaviour in telemetry, and
+log-source ablation. Not suitable as training data for a general detector on its own: it is
+one run of one agent in one environment.
+
+\paragraph*{Distribution and licence}
+Hugging Face, CC~BY-NC~4.0 (inherited from the source), with stable label ids across
+versions.
+
+\paragraph*{Maintenance}
+Versioned releases; disagreements and fixes are recorded in an adjudication log. The next
+version fixes the \stp{056} gap (\S\ref{sec:limits}). Contact: \todo{maintainer contact}.

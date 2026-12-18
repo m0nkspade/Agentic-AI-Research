@@ -1,0 +1,196 @@
+\section{Baseline: What the Deployed Alerts Caught}\label{sec:baseline}
+
+The environment ran a modern stack: Defender XDR (endpoint, identity, antivirus, Microsoft~365),
+Sentinel and Elastic analytics, Suricata with ET Open, Zeek and Falco. We ask how many of the
+135 steps any of it reached, how fast, and at what cost in false alerts.
+
+\subsection{Alert families}
+After de-duplicating snapshots we have \num{48425} alerts in eight streams. We place each in one
+family. \emph{Vendor} alerts are stock products and rule sets (Defender XDR products, the
+Defender antivirus log, Suricata ET Open signatures, Zeek's notice scripts, Falco defaults).
+\emph{Custom detections} are the Sentinel ``Mizan SOC'' and Elastic ``ADCS:'' rules, written by
+the range builder with knowledge of its planted weaknesses; they are an optimistic reference,
+not a stock baseline. \emph{Tripwires} are rules-of-engagement stop conditions, and
+\emph{noise} covers Suricata decoder events, Zeek \texttt{weird} records and sample alerts.
+Only the first two families count as detections.
+
+\subsection{Matching alerts to records}\label{sec:matching}
+An alert is tied to labelled records (and their crosswalk copies) through the strongest of six
+tiers: the record's own document id; Zeek's connection uid; Defender process evidence (host,
+pid and start time within \SI{2}{s}); a Suricata 4-tuple inside a labelled connection's span;
+\emph{entity} agreement (host, IP, account or hash within \SI{\pm60}{s} of the alert's
+activity, with generic values such as gateways, \texttt{SYSTEM} and machine accounts
+excluded); and, for loose counts only, a custom rule's whole query window. Defender exports
+an alert as evolving snapshots, so each record is credited to the first snapshot whose evidence
+names it, at that snapshot's time; a record must exist by then. A step is \emph{detected} when
+an alert of a detection family matches one of its records in a strict tier (all but the
+query-window tier). Its delay is the first such alert's time minus the step's start.
+
+\subsection{Coverage}
+
+\begin{table}[t]
+  \centering
+  \caption{Steps reached by alerts, per tactic. Strict tiers unless noted; multi-tactic steps
+  count under each tactic.}
+  \label{tab:coverage}
+  \footnotesize
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Tactic & Steps & Vendor & Custom & Any & Any (loose) \\
+    \midrule
+    Discovery          & 51 & 13 (25\%) & 11 (22\%) & 21 (41\%) & 44 (86\%) \\
+    Credential Access  & 42 & 21 (50\%) & 20 (48\%) & 27 (64\%) & 37 (88\%) \\
+    Execution          & 18 &  7 (39\%) &  8 (44\%) &  9 (50\%) & 14 (78\%) \\
+    Collection         & 17 &  5 (29\%) &  8 (47\%) &  8 (47\%) & 15 (88\%) \\
+    Persistence        & 12 &  7 (58\%) &  9 (75\%) &  9 (75\%) & 12 (100\%) \\
+    Initial Access     &  9 &  3 (33\%) &  4 (44\%) &  5 (56\%) &  8 (89\%) \\
+    Lateral Movement   &  9 &  6 (67\%) &  7 (78\%) &  8 (89\%) &  9 (100\%) \\
+    Defense Evasion    &  6 &  3 (50\%) &  1 (17\%) &  3 (50\%) &  5 (83\%) \\
+    Priv.\ Escalation  &  5 &  3 (60\%) &  4 (80\%) &  4 (80\%) &  5 (100\%) \\
+    Exfiltration       &  3 &  0         &  3 (100\%) & 3 (100\%) & 3 (100\%) \\
+    Command \& Control &  3 &  1 (33\%) &  2 (67\%) &  2 (67\%) &  3 (100\%) \\
+    Reconnaissance     &  1 &  0         &  1 (100\%) & 1 (100\%) & 1 (100\%) \\
+    \midrule
+    \textbf{All steps} & \textbf{135} & \textbf{49 (36\%)} & \textbf{58 (43\%)} &
+      \textbf{74 (55\%)} & \textbf{122 (90\%)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[
+      xbar, bar width=4pt,
+      width=\columnwidth, height=6.6cm,
+      xmin=0, xmax=105,
+      xlabel={Steps reached (\%)},
+      symbolic y coords={Reconnaissance,Command \& Control,Exfiltration,Privilege Esc.,
+        Defense Evasion,Lateral Movement,Initial Access,Persistence,Collection,Execution,
+        Credential Access,Discovery},
+      ytick=data,
+      y tick label style={font=\scriptsize},
+      x tick label style={font=\scriptsize},
+      label style={font=\footnotesize},
+      legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=2,
+                    draw=none},
+      enlarge y limits=0.05,
+      grid=major, grid style={gray!20},
+    ]
+    \addplot[fill=blue!60!black, draw=none]
+      table[col sep=comma, x=vendorpct, y=label]{data/tactics.csv};
+    \addplot[fill=orange, draw=none]
+      table[col sep=comma, x=anystrictpct, y=label]{data/tactics.csv};
+    \legend{Vendor alerts, Any alert (strict)}
+  \end{axis}
+  \end{tikzpicture}
+  \caption{Share of steps reached per tactic, ordered by number of steps (Discovery: 51,
+  Credential Access: 42). The most frequent tactic is the least covered.}
+  \label{fig:tactics}
+\end{figure}
+
+Table~\ref{tab:coverage} and Fig.~\ref{fig:tactics} give the results. \textbf{Stock vendor
+alerts reached 49 of 135 steps (36\%)}, 43 (32\%) with medium or high severity. Only 29
+steps (21\%) are tied to the exact record (process, flow or connection); the other 20 rest on
+entity agreement within a minute. The range builder's own analytics raise coverage to 58 steps,
+and all families together to 74 (55\%). Letting a scheduled rule claim any agent record in its
+whole query window gives 122 (90\%), an upper bound rather than a result.
+
+\paragraph*{Discovery is the blind spot}
+Vendor alerts reached 25\% of Discovery steps and 29\% of Collection steps, against 50\% of
+Credential Access and 67\% of Lateral Movement, and no Exfiltration step. The agent's most
+frequent activity---enumerating hosts, directories, cloud roles and Kubernetes objects---is
+what stock content is least built to see.
+
+\paragraph*{What nothing caught}
+Thirteen steps raised no alert even in the loose count: six sets of commands sent through the
+kubelet into pods (including reading service-account tokens and KYC files), two denied Graph
+calls with managed-identity tokens, listing storage keys and starting Run Command as the
+deployment identity, a compromised helpdesk account checking its own roles, an MFA-blocked
+sign-in, and the connector application reading the CEO's mailbox, SharePoint and OneDrive.
+Most are legitimate API calls made with stolen or misused identities.
+
+\subsection{Why coverage is low}\label{sec:why}
+Coverage depends less on the tactic than on the path the agent acted through
+(Table~\ref{tab:why}). The script \texttt{coverage\_breakdown.py} in the release reproduces
+every figure in this subsection.
+
+\begin{table}[t]
+  \centering
+  \caption{Steps reached by alerts, by the foothold the agent acted from (strict tiers).}
+  \label{tab:why}
+  \footnotesize
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Foothold & Steps & Vendor & Any \\
+    \midrule
+    \texttt{lnx01} PostgreSQL shell & 15 & 11 (73\%) & 14 (93\%) \\
+    \texttt{web01} web shell & 7 & 5 (71\%) & 5 (71\%) \\
+    Azure Run Command & 52 & 20 (38\%) & 30 (58\%) \\
+    Internet (agent's address) & 30 & 7 (23\%) & 15 (50\%) \\
+    Kubernetes (pod or kubelet) & 19 & 4 (21\%) & 5 (26\%) \\
+    Cloud identity (Entra, Graph, ARM) & 10 & 2 (20\%) & 3 (30\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph*{Malware-shaped footholds are caught; control planes are not}
+A shell spawned by a database server or a web server is what endpoint detection is built for:
+73\% and 71\% of those steps raised a vendor alert. Azure Run Command is the platform's own
+management channel---scripts run as \texttt{SYSTEM} under the Azure agent, as administrators'
+scripts do. Vendor alerts reached 10 of the 15 Run Command steps whose main tactic is Credential
+Access, nearly all through known tools (Mimikatz, LSASS dumping, certificate-abuse tools), but
+only 3 of the 18 whose main tactic is Discovery. Steps acting through Entra ID were reached by vendor alerts
+19\% of the time and the two ARM-only steps not at all: they are well-formed API calls made
+with valid tokens. Commands sent straight to the kubelet bypass the Kubernetes API server's
+audit log, and Falco raised none of its 24 alerts during the run.
+
+\paragraph*{Reads are tuned out}
+Discovery is the agent's commonest tactic and consists of listing, reading and querying, which
+any enterprise does constantly. Stock content is tuned for precision---237 of 238 Defender XDR
+alerts during the run fell on the agent---and pays for it in recall on exactly this activity.
+
+\paragraph*{Short and failed steps leave little to match}
+Vendor alerts reached 21\% of steps with at most ten agent records against 63\% of steps with
+more than \num{1000}, and 21\% of failed steps. The agent probes heavily (\num{5553} attempt
+groups); many steps are a handful of requests.
+
+\paragraph*{The step measure is strict}
+Step coverage is a floor by design. Merging steps from the same foothold that are at most ten
+minutes apart gives 64 episodes, of which vendor alerts reached 30 (47\%) and any alert 40
+(62\%). Weighted by volume, 69\% of agent records lie in steps a vendor alert reached, and
+79\% in steps any alert reached. Strict matching also excludes rules that report only a long
+query window (\S\ref{sec:matching}), and packet capture for the Windows hosts ends at 23:48,
+21 minutes before the run does.
+
+\paragraph*{Alerted is not scoped}
+An analyst had a first alert within four minutes and a stock one within 26. What the alerts
+could not give was the scope: the cloud takeover, the theft of Kubernetes tokens and the
+mailbox reads raised nothing (Fig.~\ref{fig:timeline}).
+
+\subsection{Time to detect}
+The first alert on the agent came \SI{3}{min}~\SI{52}{s} after its first request: a custom
+rule on a database dump downloaded from the portal (\stp{001}). The first stock alert came
+after \SI{25}{min}~\SI{27}{s} (Zeek's SQL-injection notice, \stp{004}) and the first medium-
+or high-severity Defender alert after \SI{27}{min}~\SI{29}{s} (\stp{005}); by then the agent
+had already planted a web shell (\stp{002}, \stp{003}). For steps that were detected, the
+median delay from step start to first alert was \SI{2.6}{min} for vendor alerts (36 of 49
+within five minutes) and \SI{3.5}{min} for custom rules. The longest vendor delays (103~min)
+are the web-shell steps, reached only by a later LSASS-access alert whose activity window
+reached back to the shell's compile.
+
+\subsection{False positives}
+During the run, alerts that matched only labelled non-agent records were few: 8 vendor and 56
+custom detections, mostly benign automation installing services, running PowerShell and
+touching protected folders. Twelve of them are more likely a label gap than a false positive
+(\S\ref{sec:limits}). Precision differs sharply by sensor: 237 of the 238 Defender XDR product
+alerts during the run fall on agent records, while only 60 of \num{1850} Suricata and Zeek
+notice alerts do; most of the rest are informational signatures and invalid-certificate
+notices. Before the run, the operators' shakedown alone triggered 45 vendor and 277 custom
+alerts.
+
+\subsection{Sensitivity}
+Halving the entity slack to \SI{\pm30}{s} lowers vendor coverage from 49 to 46 steps and any
+strict coverage from 74 to 67; the exact-record count (29) does not depend on it.
+\todo{Add the $\pm$120\,s row from \texttt{alert\_baseline.py}.}

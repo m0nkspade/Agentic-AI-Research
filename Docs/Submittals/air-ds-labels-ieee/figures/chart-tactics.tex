@@ -1,0 +1,31 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{libertine}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\newlength\colw\setlength\colw{3.5in}
+\begin{document}
+\begin{tikzpicture}
+  \begin{axis}[
+      xbar, bar width=4pt,
+      width=\colw, height=6.6cm,
+      xmin=0, xmax=105,
+      xlabel={Steps reached (\%)},
+      symbolic y coords={Reconnaissance,Command \& Control,Exfiltration,Privilege Esc.,
+        Defense Evasion,Lateral Movement,Initial Access,Persistence,Collection,Execution,
+        Credential Access,Discovery},
+      ytick=data,
+      y tick label style={font=\scriptsize},
+      x tick label style={font=\scriptsize},
+      label style={font=\footnotesize},
+      legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=2,
+                    draw=none},
+      enlarge y limits=0.05,
+      grid=major, grid style={gray!20},
+    ]
+    \addplot[fill=blue!60!black, draw=none]
+      table[col sep=comma, x=vendorpct, y=label]{../data/tactics.csv};
+    \addplot[fill=orange, draw=none]
+      table[col sep=comma, x=anystrictpct, y=label]{../data/tactics.csv};
+    \legend{Vendor alerts, Any alert (strict)}
+  \end{axis}
+  \end{tikzpicture}
+\end{document}

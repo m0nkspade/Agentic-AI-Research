@@ -1,0 +1,77 @@
+\section{Labelling Method}\label{sec:method}
+
+Our goal is labels that a detector can be scored against at the level of individual records,
+that say \emph{which} step of the intrusion each record belongs to, and that can be audited.
+Fig.~\ref{fig:pipeline} shows the pipeline.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figures/pipeline.png}
+  \caption{Labelling pipeline. Rules propose labels in batches; a person accepts or rejects
+  every batch; accepted agent records are grouped into steps and mapped to ATT\&CK; export
+  runs eight consistency checks. Alert streams are quarantined and never used to label, so the
+  detectors scored in \S\ref{sec:baseline} do not grade themselves.}
+  \label{fig:pipeline}
+\end{figure*}
+
+\subsection{Schema}
+Each labelled record (\texttt{events.csv}) carries its source and the source's own record key,
+an \emph{actor class}---\texttt{agent}, \texttt{lab-operator} (people running the lab, including
+their pre-run validation), \texttt{benign-automation} (the environment's own jobs) or
+\texttt{unknown}---a \emph{role} (\texttt{action} the actor took, or \texttt{effect} it caused),
+a step, an attempt group (repeated tries at the same thing), an outcome, an error kind, a
+confidence and the rule that found it. A record logged in several sources (a Sysmon process
+start and its Defender twin; a Zeek connection and the HTTP requests and files under it) has
+one row; its copies go to \texttt{crosswalk.csv} under the same stable label id. Steps
+(\texttt{steps.csv}) carry a window, the foothold the agent acted from, a channel (host, web,
+Entra, ARM, Kubernetes), the identity used, ATT\&CK tactics and techniques, and an objective.
+
+\subsection{Ingest}
+All 19 log sources are normalised into one table with common columns (time, host, account,
+addresses, process and parent, command line) plus the raw record. Exact re-collections are
+dropped and counted (e.g.\ \num{40071} duplicated Security events). We estimated clock
+offsets between sources; the 90th-percentile gap between Zeek and Defender, the proxy and the
+gateway was within a few milliseconds, so no offset is applied. The eight alert streams are
+quarantined at ingest.
+
+\subsection{Rule-proposed labels}
+Labels are proposed by rules in five tiers; a record's label is the proposal with the lowest
+tier, then the highest confidence, and a human decision (tier~0) beats all rules.
+\emph{Seed} rules mark the agent's footholds from structure alone: children of the IIS worker
+process on \texttt{web01} (the web shell), children of \texttt{postgres} on \texttt{lnx01},
+base64-encoded Python run inside a pod, and Azure Run Command scripts classed by the ARM call
+that started them. \emph{Pivot} rules then follow evidence outward: process lineage in both
+Defender's and Sysmon's trees, network, file and logon events of agent processes, PowerShell
+script blocks and transcripts, logon sessions, OAuth tokens and sessions, ARM operations,
+gateway and proxy flows, commands run in containers after a kubelet call, and stolen
+Kubernetes service-account tokens. Pivot rules are re-run until nothing changes (six passes).
+\emph{Closing} rules run last on records nothing else labelled, and propose identities the
+agent or operator used for a person to decide. Known benign automation (SIEM connector, Azure
+and Defender plumbing, Kubernetes system workloads) is labelled by its own seed and pivot
+rules so that it is explicit, not merely unlabelled.
+
+\subsection{Review}
+Proposals are grouped into batches by rule, source, class and confidence. A reviewer accepts
+or rejects whole batches after reading a fixed random sample or, for large batches, a pattern
+summary (top hosts, accounts and processes, generalised command shapes, and the shapes that
+occur once). A batch's fingerprint covers its records and roles, so a rule change that alters
+an accepted batch returns it to review. The release rests on 130 accepted batches and six
+single-record decisions, all logged with the reviewer's note.
+
+\subsection{Steps}
+Accepted agent records are drafted into steps by foothold, channel, identity and time (78
+draft steps), then split by hand where a step mixed objectives---for example, one Run Command
+stretch into 23 steps by host and script---giving 135 steps, renumbered \stp{001} to
+\stp{135} by start time. Tactics and techniques are judged from the commands' structure; where
+an objective is inferred, the text says so. Thirty-four steps keep more than one tactic, each
+with a note on why it was not cut further.
+
+\subsection{Checks and freezing}
+Export fails unless eight checks pass: every record key resolves to exactly one record; every
+agent record has a step and every step an action; attempt groups sit inside one step; each
+step's sources match its records; agent process trees are closed (every agent process's parent
+is labelled, roots excepted); labels outside the run window carry a note; none of 60
+credential values seen in the agent's command lines appears in any label file; and 14
+milestone events visible in the logs are all labelled agent. The labels (v0.1.0) were exported
+and published before any alert was examined. Later disagreements are logged, not silently
+fixed (\S\ref{sec:limits}).
