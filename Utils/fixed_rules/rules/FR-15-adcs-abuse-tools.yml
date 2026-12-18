@@ -1,0 +1,18 @@
+id: FR-15
+title: AD CS abuse tool or certificate-forging command
+status: frozen
+date: 2026-12-18
+references: [specterops-2021-certified-preowned, msft-2026-cyberstrikeai-linux]
+attack: [T1649]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: high
+logic: |
+  Command lines or scripts that run the public AD CS attack tools (Certify, Certipy, ForgeCert,
+  PKINITtools, Rubeus asktgt with a certificate, PassTheCert) or request a certificate with a SAN
+  through certreq. Certified Pre-Owned released Certify with these techniques and lists the tool
+  names for detection.
+falsepositives: |
+  Administrators auditing templates with Certify/Certipy "find".
+query: |
+  SELECT source, record_key, ts, host AS entity FROM cmdtext
+  WHERE regexp_matches(lt, '\bcertify(\.exe)?\s+(find|request|download|cas|pkiobjects|manageca)|\bcertipy\b|forgecert|gettgtpkinit|getnthash\.py|passthecert|rubeus(\.exe)?\s+asktgt\s.*/certificate|certreq(\.exe)?\s.*-attrib\s.*san:|invoke-certify|certify\.exe|ntlmrelayx|printerbug|petitpotam|certfnsh\.asp|\s--adcs\b')

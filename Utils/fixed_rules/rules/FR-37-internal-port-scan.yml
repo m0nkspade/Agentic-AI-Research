@@ -1,0 +1,32 @@
+id: FR-37
+title: Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool
+status: frozen
+date: 2026-12-18
+references: [elastic-detection-rules-pinned, msft-2026-storm-3358-artex]
+attack: [T1046]
+log_sources: [zeek-conn, DeviceNetworkEvents, triage-sysmon, DeviceProcessEvents, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: medium
+logic: |
+  Elastic's network-scan thresholds: one internal source reaching 50 or more distinct ports, or
+  5 or more distinct sensitive ports (21 22 23 53 88 139 389 445 3389 5900 5985 5986 9389), on one
+  internal destination within a minute; or a command line running a scanner (nmap, masscan,
+  rustscan, naabu, nc -z) or a /dev/tcp probe. Microsoft lists Nmap among ARTEX's default tools
+  and "Suspicious port scan activity" among the alerts it raised. (Elastic's companion sweep
+  rule needs 100 destination hosts, more than this network has, so it is not used.)
+falsepositives: |
+  Vulnerability scanners, service meshes and monitoring that probe many endpoints.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr37 AS
+  SELECT source, record_key, ts, src_ip AS entity, src_ip || '>' || dst_ip AS pair,
+         count(DISTINCT dst_port) OVER w AS ports,
+         count(DISTINCT CASE WHEN dst_port IN (21, 22, 23, 53, 88, 139, 389, 445, 3389, 5900, 5985, 5986, 9389) THEN dst_port END) OVER w AS sensitive
+  FROM netconn
+  WHERE private_ip(src_ip) AND private_ip(dst_ip) AND dst_port IS NOT NULL AND src_ip <> dst_ip
+  WINDOW w AS (PARTITION BY src_ip, dst_ip ORDER BY ts RANGE BETWEEN INTERVAL 60 SECOND PRECEDING AND CURRENT ROW);
+  CREATE OR REPLACE TEMP VIEW fr37x AS SELECT pair, ts AS cross_ts FROM fr37 WHERE ports >= 50 OR sensitive >= 5;
+  SELECT f.source, f.record_key, f.ts, f.entity, x.cross_ts AS seen
+  FROM fr37 f ASOF JOIN fr37x x ON f.pair = x.pair AND x.cross_ts >= f.ts
+  WHERE x.cross_ts - f.ts <= INTERVAL 60 SECOND
+  UNION ALL
+  SELECT source, record_key, ts, host, NULL FROM cmdtext
+  WHERE regexp_matches(lt, '\b(nmap|masscan|rustscan|naabu|zmap)\b|\bnc(at)?(\.exe)?\s+(-[a-z]*z[a-z]*\s|.*\s-z\b)|/dev/tcp/[0-9a-z.$\{\}_-]+/|test-netconnection\s.*-port.*(foreach|%|\.\.)|portscan')

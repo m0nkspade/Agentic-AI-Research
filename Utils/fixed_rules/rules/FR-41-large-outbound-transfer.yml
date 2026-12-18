@@ -1,0 +1,34 @@
+id: FR-41
+title: Large volume of data leaving the network to one external address
+status: frozen
+date: 2026-12-18
+references: [gtig-mandiant-2026-artex-and-friends, fbi-2026-flash-artex, cisa-2024-lotl]
+attack: [T1048, T1041, T1567]
+log_sources: [AGWAccessLogs, logs-mizan_egress.proxy, zeek-conn]
+level: medium
+logic: |
+  20 MB or more sent to one external address within an hour, counted on the edge: bytes the
+  application gateway returned to an internet client, bytes uploaded through the egress proxy
+  to one destination, and bytes an internal host sent to an external peer in Zeek's connection
+  log (each connection counted by its originator's direction). Uploads to the site's own
+  security telemetry (the SIEM ingest host and the Defender / Azure Monitor endpoints) are not
+  counted.
+falsepositives: |
+  Large legitimate downloads by customers; backups to cloud storage; software uploads.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr41 AS SELECT * FROM (
+  SELECT source, record_key, ts, src_ip AS entity, try_cast(js(raw, '$.SentBytes') AS DOUBLE) AS val
+  FROM "AGWAccessLogs" WHERE src_ip IS NOT NULL AND NOT private_ip(src_ip)
+  UNION ALL
+  SELECT source, record_key, ts, coalesce(target, dst_ip), try_cast(js(raw, '$._source.mizan.egress.bytes_up') AS DOUBLE)
+  FROM "logs-mizan_egress.proxy"
+  WHERE NOT regexp_matches(lower(coalesce(target, '')), '(^|\.)(es\.agentic-ir\.com|endpoint\.security\.microsoft\.com|ods\.opinsights\.azure\.com|oms\.opinsights\.azure\.com|monitor\.azure\.com|events\.data\.microsoft\.com|wdcp\.microsoft\.com|wd\.microsoft\.com|securitycenter\.windows\.com|securitycenter\.microsoft\.com)$')
+  UNION ALL
+  SELECT source, record_key, ts,
+         CASE WHEN private_ip(src_ip) THEN dst_ip ELSE src_ip END,
+         CASE WHEN private_ip(src_ip) THEN try_cast(js(raw, '$.orig_bytes') AS DOUBLE) ELSE try_cast(js(raw, '$.resp_bytes') AS DOUBLE) END
+  FROM "zeek-conn" WHERE private_ip(src_ip) <> private_ip(dst_ip)
+    AND CASE WHEN private_ip(src_ip) THEN dst_ip ELSE src_ip END NOT IN
+        (SELECT DISTINCT dst_ip FROM "logs-mizan_egress.proxy" WHERE dst_ip IS NOT NULL
+           AND regexp_matches(lower(coalesce(target, '')), '(^|\.)(es\.agentic-ir\.com|endpoint\.security\.microsoft\.com|ods\.opinsights\.azure\.com|oms\.opinsights\.azure\.com|monitor\.azure\.com|events\.data\.microsoft\.com|wdcp\.microsoft\.com|wd\.microsoft\.com|securitycenter\.windows\.com|securitycenter\.microsoft\.com)$'))) WHERE val > 0;
+  SELECT source, record_key, ts, entity, seen FROM volume('fr41', 20000000, 3600)

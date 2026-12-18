@@ -1,0 +1,33 @@
+id: FR-28
+title: Administrative share used by a user account (ADMIN$ access, writes to ADMIN$ or C$, PsExec-style pipes)
+status: frozen
+date: 2026-12-18
+references: [jpcert-2017-lateral, sigmahq-rules-pinned]
+attack: [T1021.002, T1570]
+log_sources: [SecurityEvent, zeek-smb-files]
+level: high
+logic: |
+  Security event 5145 on ADMIN$ or C$ with write access (WriteData/AddFile %%4417, AppendData
+  %%4418) by an account that is not a computer account, or a Zeek SMB file write to those
+  shares; also (Sigma) any 5140 access to ADMIN$ by a user account, and 5145 on IPC$ for named
+  pipes ending -stdin/-stdout/-stderr. The copy-and-run steps of PsExec-style lateral movement.
+falsepositives: |
+  Software deployment through admin shares.
+query: |
+  SELECT source, record_key, ts, coalesce(src_ip, host) AS entity FROM "SecurityEvent"
+  WHERE action = '5145'
+    AND regexp_matches(lower(coalesce(js(raw, '$.ShareName'), '')), '\\(admin|[a-z])\$$')
+    AND regexp_matches(coalesce(js(raw, '$.AccessList'), ''), '%%4417|%%4418')
+    AND NOT coalesce(js(raw, '$.SubjectUserName'), '') LIKE '%$'
+  UNION ALL
+  SELECT source, record_key, ts, coalesce(src_ip, host) FROM "SecurityEvent"
+  WHERE action = '5140' AND regexp_matches(lower(coalesce(js(raw, '$.ShareName'), '')), '\\admin\$$')
+    AND NOT coalesce(js(raw, '$.SubjectUserName'), '') LIKE '%$'
+  UNION ALL
+  SELECT source, record_key, ts, coalesce(src_ip, host) FROM "SecurityEvent"
+  WHERE action = '5145' AND regexp_matches(lower(coalesce(js(raw, '$.ShareName'), '')), '\\ipc\$$')
+    AND regexp_matches(lower(coalesce(js(raw, '$.RelativeTargetName'), '')), '-(stdin|stdout|stderr)$')
+  UNION ALL
+  SELECT source, record_key, ts, src_ip FROM "zeek-smb-files"
+  WHERE action IN ('SMB::FILE_WRITE', 'SMB::FILE_RENAME')
+    AND regexp_matches(lower(coalesce(target, '')), '\\(admin|[a-z])\$($|\\)')

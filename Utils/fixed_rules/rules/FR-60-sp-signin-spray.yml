@@ -1,0 +1,27 @@
+id: FR-60
+title: Several service principals signing in from one address with mixed success and failure
+status: frozen
+date: 2026-12-18
+references: [msft-2026-artex-defenders, msft-learn-compromised-app-playbook, fbi-2026-psa-ai-automation]
+attack: [T1078.004, T1110]
+log_sources: [entra-signIns]
+level: high
+logic: |
+  Microsoft's ARTEX service-principal analytic: from one IP address within an hour, sign-ins as
+  3 or more distinct service principals with at least one success and at least one failure
+  (failures such as 7000215 / 7000222, an invalid or expired client secret, are the agent trying
+  harvested secrets).
+falsepositives: |
+  A shared automation host that runs several workload identities.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr60 AS
+  SELECT source, record_key, ts, src_ip AS entity,
+         count(DISTINCT coalesce(account_id, account)) OVER w AS sps,
+         sum(CASE WHEN outcome = 'success' THEN 1 ELSE 0 END) OVER w AS ok,
+         sum(CASE WHEN outcome = 'failure' THEN 1 ELSE 0 END) OVER w AS bad
+  FROM "entra-signIns" WHERE action = 'signIn:servicePrincipal' AND src_ip IS NOT NULL
+  WINDOW w AS (PARTITION BY src_ip ORDER BY ts RANGE BETWEEN INTERVAL 1 HOUR PRECEDING AND CURRENT ROW);
+  CREATE OR REPLACE TEMP VIEW fr60x AS SELECT entity, ts AS cross_ts FROM fr60 WHERE sps >= 3 AND ok >= 1 AND bad >= 1;
+  SELECT f.source, f.record_key, f.ts, f.entity, x.cross_ts AS seen
+  FROM fr60 f ASOF JOIN fr60x x ON f.entity = x.entity AND x.cross_ts >= f.ts
+  WHERE x.cross_ts - f.ts <= INTERVAL 1 HOUR

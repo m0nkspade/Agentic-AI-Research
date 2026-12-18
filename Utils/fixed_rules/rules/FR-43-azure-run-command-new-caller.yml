@@ -1,0 +1,24 @@
+id: FR-43
+title: Azure VM Run Command or script extension used by a new caller or from a new address
+status: frozen
+date: 2026-12-18
+references: [mandiant-2021-azure-runcommand, msft-learn-vm-extension-alerts, elastic-detection-rules-pinned, msft-2023-octo-tempest]
+attack: [T1651, T1059]
+log_sources: [activity-log]
+level: medium
+logic: |
+  Activity-log operations that run code on a VM from the control plane (runCommand/action,
+  runCommands/write, extensions/write) by a caller and source address pair not seen doing so in
+  the previous 7 days. The guidance says Run Command is a routine admin feature, so the signal
+  is an unfamiliar identity or location using it.
+falsepositives: |
+  New automation identities; administrators working from a new network.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr43 AS
+  SELECT source, record_key, ts, coalesce(account, '-') AS entity,
+         coalesce(account, '-') || '|' || coalesce(src_ip, '-') AS key FROM "activity-log"
+  WHERE lower(action) IN ('microsoft.compute/virtualmachines/runcommand/action',
+                          'microsoft.compute/virtualmachines/runcommands/write',
+                          'microsoft.compute/virtualmachines/extensions/write',
+                          'microsoft.compute/virtualmachinescalesets/virtualmachines/runcommand/action');
+  SELECT source, record_key, ts, entity, seen FROM first_seen('fr43', 7)

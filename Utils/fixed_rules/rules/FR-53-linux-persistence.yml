@@ -1,0 +1,17 @@
+id: FR-53
+title: Linux persistence written by a command (SSH keys, cron, shell profile, systemd unit)
+status: frozen
+date: 2026-12-18
+references: [msft-2026-storm-3358-artex, msft-2026-cyberstrikeai-linux, wiz-2025-postgres-cpu-hu, fbi-2026-flash-artex]
+attack: [T1098.004, T1053.003, T1546.004, T1543.002]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: medium
+logic: |
+  A command line that appends to or replaces authorized_keys, installs a crontab from a pipe or
+  file, writes into /etc/cron*, appends to a shell profile, or writes a systemd unit: the
+  persistence the Kinsing-style intrusions and the LOTL guidance describe on Linux.
+falsepositives: |
+  Configuration management.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM cmdtext
+  WHERE regexp_matches(lt, '(>>?|tee(\s+-a)?|cp|mv|install)\s+[^|;]*authorized_keys|crontab\s+(-\s|-u\s+\S+\s+-|[^-l\s][^\s]*$)|\|\s*crontab\s|(>>?|tee(\s+-a)?)\s*/etc/(cron|crontab|rc\.local|profile|bash\.bashrc)|(>>?|tee(\s+-a)?)\s*~?/?[a-z0-9_/.-]*\.(bashrc|profile|bash_profile)\b|(>>?|tee(\s+-a)?)\s*/(etc|lib|usr/lib)/systemd/system/[^\s]+\.service')

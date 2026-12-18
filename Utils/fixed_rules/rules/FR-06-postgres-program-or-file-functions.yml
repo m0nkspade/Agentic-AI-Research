@@ -1,0 +1,19 @@
+id: FR-06
+title: PostgreSQL statement runs a program or reads server files
+status: frozen
+date: 2026-12-18
+references: [unit42-2020-pgminer, wiz-2025-postgres-cpu-hu, elastic-detection-rules-pinned]
+attack: [T1059, T1005, T1505.001]
+log_sources: [Syslog]
+level: high
+logic: |
+  PostgreSQL's own statement and error log showing the features abused for command execution
+  and file access: COPY ... FROM/TO PROGRAM, lo_import/lo_export, pg_read_file,
+  pg_read_binary_file, pg_ls_dir, functions created in C or untrusted languages, dblink, and
+  ALTER SYSTEM.
+falsepositives: |
+  DBA maintenance that uses COPY TO PROGRAM for compressed exports.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM "Syslog"
+  WHERE process = 'postgres'
+    AND regexp_matches(lower(cmd), 'copy\s.*\s(from|to)\s+program|lo_import|lo_export|pg_read_file|pg_read_binary_file|pg_ls_dir|pg_stat_file|language\s+(c|''c''|plpython3?u|plperlu|pltclu)\b|create\s+extension\s+(dblink|adminpack|plpython3?u|plperlu)|dblink_exec|alter\s+system\s+set|pg_execute_server_program')

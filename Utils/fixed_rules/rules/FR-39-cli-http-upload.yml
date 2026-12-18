@@ -1,0 +1,18 @@
+id: FR-39
+title: Data sent out with a command-line HTTP client (POST or PUT of a file or data)
+status: frozen
+date: 2026-12-18
+references: [sigmahq-rules-pinned, msft-2026-cyberstrikeai-linux, cisa-2022-aa22-277a]
+attack: [T1048, T1567, T1041]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: medium
+logic: |
+  curl with -T/--upload-file/-F/--form/--data-binary @/-d @ or -X POST/PUT, wget --post-file,
+  Invoke-WebRequest / Invoke-RestMethod with -Method POST/PUT or -InFile, WebClient.UploadFile/
+  UploadData/UploadString, or Python requests.post/put with a file. The LOTL guidance names
+  these built-in transfer tools as exfiltration channels.
+falsepositives: |
+  Scripts that post telemetry or call internal APIs.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM cmdtext
+  WHERE regexp_matches(lt, '\bcurl(\.exe)?\s[^|;]*(\s-t\s|--upload-file|\s-f\s|--form|--data-binary\s+@|\s-d\s+@|--data\s+@|-x\s*(post|put)\b|--request\s+(post|put))|\bwget\s[^|;]*--post-(file|data)|invoke-(webrequest|restmethod)\s[^|;]*(-method\s+(post|put)|-infile)|\b(iwr|irm)\s[^|;]*(-method\s+(post|put)|-infile)|\.upload(file|data|string)(async)?\(|requests\.(post|put)\(|urllib\.request\.urlopen\([^)]*data=')

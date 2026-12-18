@@ -1,0 +1,23 @@
+id: FR-62
+title: Agent-style labelled command batches (echo === section headers)
+status: frozen
+date: 2026-12-18
+references: [msft-2026-cyberstrikeai-linux, unit42-2026-agentic-attacks]
+attack: [T1059]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: low
+logic: |
+  Microsoft's CyberStrikeAI analytic: commands that print section markers (echo "===", "###",
+  "---") to label the output of each batch, 5 or more on one host within 15 minutes; and Unit 42's
+  hunt for section-header delimiters such as ===[Title]=== in agent-written scripts (here: one
+  command or script with 3 or more such headers).
+falsepositives: |
+  Diagnostic scripts that print section separators.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr62 AS
+  SELECT source, record_key, ts, host AS entity, record_key AS val FROM cmdtext
+  WHERE regexp_matches(lt, '(echo|write-output|write-host|printf|print\()\s*\(?\s*[''"]?\s*(===|###|---)');
+  SELECT source, record_key, ts, entity, seen FROM burst('fr62', 5, 900)
+  UNION ALL
+  SELECT source, record_key, ts, host, NULL FROM cmdtext
+  WHERE len(regexp_extract_all(lt, '(===|###)\s*\[?[a-z0-9][^\n=#]{0,60}\]?\s*(===|###)')) >= 3

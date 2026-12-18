@@ -1,0 +1,19 @@
+id: FR-23
+title: Logon with explicit new credentials through seclogo (pass-the-hash pattern)
+status: frozen
+date: 2026-12-18
+references: [sigmahq-rules-pinned, fbi-2026-flash-artex]
+attack: [T1550.002]
+log_sources: [SecurityEvent]
+level: high
+logic: |
+  Event 4624 with logon type 9 (NewCredentials) and logon process seclogo: what
+  sekurlsa::pth and runas /netonly produce. The guidance pairs it with an NTLM network logon
+  from the same host to the target.
+falsepositives: |
+  Administrators using runas /netonly.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM "SecurityEvent"
+  WHERE action = '4624'
+    AND coalesce(js(raw, '$.LogonType'), ed(raw, 'LogonType')) = '9'
+    AND lower(trim(coalesce(js(raw, '$.LogonProcessName'), ed(raw, 'LogonProcessName'), ''))) LIKE 'seclogo%'

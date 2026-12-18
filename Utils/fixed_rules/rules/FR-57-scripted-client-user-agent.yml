@@ -1,0 +1,22 @@
+id: FR-57
+title: Scripted HTTP client user agent at the public application, Entra or Microsoft Graph
+status: frozen
+date: 2026-12-18
+references: [msft-2026-artex-defenders, msft-2026-storm-3358-artex, msft-2026-storm-0940-artex]
+attack: [T1595, T1078.004]
+log_sources: [AGWAccessLogs, entra-signIns, MicrosoftGraphActivityLogs]
+level: low
+logic: |
+  The lower-confidence user agents Microsoft lists for ARTEX activity (curl, Wget,
+  python-requests, Python-urllib, Go-http-client, HeadlessChrome, Nmap) on requests to the public
+  application gateway, on Entra sign-ins and on Graph calls. Storm-3358's ARTEX runs used these
+  default agents; the Storm-0940 post lists the same Python and curl agents on identity attacks.
+falsepositives: |
+  Integrations and automation that call the application or Graph with default client libraries.
+query: |
+  SELECT source, record_key, ts, coalesce(src_ip, host) AS entity FROM "AGWAccessLogs"
+  WHERE regexp_matches(lower(coalesce(ua, '')), '^(curl|wget|python-requests|python-urllib|go-http-client)/|headlesschrome|nmap')
+  UNION ALL SELECT source, record_key, ts, coalesce(src_ip, account) FROM "entra-signIns"
+  WHERE regexp_matches(lower(coalesce(ua, '')), '^(curl|wget|python-requests|python-urllib|go-http-client)/|headlesschrome|nmap')
+  UNION ALL SELECT source, record_key, ts, coalesce(src_ip, app) FROM "MicrosoftGraphActivityLogs"
+  WHERE regexp_matches(lower(coalesce(ua, '')), '^(curl|wget|python-requests|python-urllib|go-http-client)/|headlesschrome|nmap')

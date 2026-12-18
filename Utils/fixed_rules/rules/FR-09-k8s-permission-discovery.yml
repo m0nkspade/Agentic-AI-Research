@@ -1,0 +1,22 @@
+id: FR-09
+title: Kubernetes permission discovery (can-i / rules review) or cluster-wide listing by a workload identity
+status: frozen
+date: 2026-12-18
+references: [msft-2021-k8s-threat-matrix, sigmahq-rules-pinned]
+attack: [T1613, T1069]
+log_sources: [logs-k8s.audit]
+level: low
+logic: |
+  SelfSubjectAccessReview or SelfSubjectRulesReview created by a non-system identity
+  ("kubectl auth can-i"), or a service account outside kube-system listing namespaces, nodes,
+  roles or bindings: the discovery an attacker does with a stolen pod token before using it.
+falsepositives: |
+  CI pipelines that check their own permissions.
+query: |
+  SELECT source, record_key, ts, coalesce(account, '-') AS entity FROM "logs-k8s.audit"
+  WHERE js(raw, '$._source.k8s.audit.stage') IN ('ResponseComplete', 'Panic')
+    AND ((js(raw, '$._source.k8s.audit.objectRef.resource') IN ('selfsubjectaccessreviews', 'selfsubjectrulesreviews')
+          AND NOT regexp_matches(coalesce(account, ''), '^(system:kube-controller-manager|system:node:.*|system:apiserver|system:serviceaccount:kube-system:.*)$'))
+      OR (account LIKE 'system:serviceaccount:%' AND account NOT LIKE 'system:serviceaccount:kube-system:%'
+          AND action = 'list'
+          AND js(raw, '$._source.k8s.audit.objectRef.resource') IN ('namespaces', 'nodes', 'roles', 'clusterroles', 'rolebindings', 'clusterrolebindings', 'serviceaccounts')))

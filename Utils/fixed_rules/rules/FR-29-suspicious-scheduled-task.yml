@@ -1,0 +1,21 @@
+id: FR-29
+title: Scheduled task created that runs an interpreter, a script or a user-writable path
+status: frozen
+date: 2026-12-18
+references: [jpcert-2017-lateral, cisa-2024-lotl]
+attack: [T1053.005]
+log_sources: [SecurityEvent, DeviceProcessEvents, triage-sysmon, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: medium
+logic: |
+  Security event 4698 (task created) whose task XML runs PowerShell, cmd /c, a script host or a
+  file in a temp, public or ProgramData folder, or a schtasks /create or Register-ScheduledTask
+  command doing the same: remote and persistent execution through the task scheduler.
+falsepositives: |
+  Installers and management agents that register tasks.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM "SecurityEvent"
+  WHERE action = '4698'
+    AND regexp_matches(lower(coalesce(ed(raw, 'TaskContent'), js(raw, '$.TaskContent'), '')), '(powershell|pwsh|cmd(\.exe)?</command>|cmd(\.exe)?\s+/c|mshta|rundll32|wscript|cscript|\\users\\public\\|\\windows\\temp\\|\\appdata\\local\\temp\\|\\programdata\\|-enc|frombase64|http)')
+  UNION ALL
+  SELECT source, record_key, ts, host FROM cmdtext
+  WHERE regexp_matches(lt, '(schtasks(\.exe)?\s[^\n]*/create[^\n]*/tr\s|new-scheduledtaskaction\s[^\n]*-execute\s)[^\n]*(powershell|pwsh|cmd(\.exe)?["'']?\s+/c|mshta|rundll32|wscript|cscript|\\users\\public\\|\\temp\\|\\programdata\\|-enc|frombase64|http)')

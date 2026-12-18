@@ -1,0 +1,21 @@
+id: FR-01
+title: Web server worker process starts a shell or reconnaissance tool
+status: frozen
+date: 2026-12-18
+references: [nsa-asd-2020-webshell, msft-2021-webshell-rise, msft-2020-ghost-in-the-shell, msft-2026-artex-defenders, msft-2026-cyberstrikeai-linux, sigmahq-rules-pinned]
+attack: [T1505.003, T1059, T1190]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog]
+level: high
+logic: |
+  A process whose parent is a web server or web runtime (IIS w3wp.exe, Apache httpd/apache2,
+  nginx, lighttpd, caddy, PHP, Tomcat/Java, Node) and which is a command interpreter or a tool
+  attackers run through web shells (whoami, net, ipconfig, certutil, curl, cat, uname ...); the
+  parent and child lists are the union of the cited queries. The guidance names this parent-child
+  pair as the main host-side sign of a web shell.
+falsepositives: |
+  Web applications that legitimately shell out (rare; csc.exe compiling ASP.NET pages is not in
+  the child list).
+query: |
+  SELECT source, record_key, ts, host AS entity FROM proc
+  WHERE regexp_matches(parent_process, '^(w3wp\.exe|httpd(\.exe)?|apache2|nginx(\.exe)?|lighttpd|caddy|php.*|tomcat[0-9]*w?(\.exe)?|java(\.exe)?|node(\.exe)?|beasvc\.exe|coldfusion\.exe)$')
+    AND regexp_matches(process, '^(cmd|powershell|powershell_ise|pwsh|whoami|net|net1|ipconfig|systeminfo|nltest|certutil|bitsadmin|curl|wget|wmic|rundll32|regsvr32|mshta|cscript|wscript|hostname|quser|query|tasklist|netstat|arp|route|nslookup|ping|nbtstat|sc|reg|schtasks|bash|sh|dash|zsh|ksh|python[0-9.]*|perl|nc|ncat|id|uname|ifconfig|ip|cat|ls|pwd|crontab|iptables)(\.exe)?$')

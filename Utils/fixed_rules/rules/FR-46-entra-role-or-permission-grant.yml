@@ -1,0 +1,22 @@
+id: FR-46
+title: Entra directory role, application permission or ownership granted
+status: frozen
+date: 2026-12-18
+references: [msft-learn-entra-secops-apps, msft-learn-entra-secops-privileged, msft-2024-midnight-blizzard, cisa-2021-aa21-008a, fbi-2026-flash-artex]
+attack: [T1098.003, T1098.001]
+log_sources: [entra-directoryAudits]
+level: high
+logic: |
+  Add member to role (direct, eligible or scoped), Add app role assignment to service principal,
+  Add delegated permission grant, Consent to application, Add owner to application or service
+  principal, and Global Administrator elevating to User Access Administrator. The guidance names
+  these as the privilege-escalation and persistence steps after an identity is taken.
+falsepositives: |
+  Planned administration; Privileged Identity Management activations.
+query: |
+  SELECT source, record_key, ts, coalesce(account, '-') AS entity FROM "entra-directoryAudits"
+  WHERE lower(action) IN ('add member to role', 'add eligible member to role', 'add scoped member to role',
+                          'add member to role completed (pim activation)', 'add app role assignment to service principal',
+                          'add app role assignment grant to user', 'add delegated permission grant', 'consent to application',
+                          'add owner to application', 'add owner to service principal',
+                          'user has elevated their access to user access administrator for their azure resources')

@@ -1,0 +1,23 @@
+id: FR-14
+title: Kerberos TGT obtained with a certificate (PKINIT)
+status: frozen
+date: 2026-12-18
+references: [specterops-2021-certified-preowned, msft-2022-kb5014754, fbi-2026-flash-artex]
+attack: [T1649, T1550]
+log_sources: [SecurityEvent]
+level: medium
+logic: |
+  Event 4768 with the certificate fields filled (CertIssuerName / CertSerialNumber) or a PKINIT
+  pre-authentication type (15, 16, 17). In a domain without smart cards every certificate logon
+  deserves a look; the joint guidance lists it as the follow-on of a forged or misissued
+  certificate.
+falsepositives: |
+  Smart-card or Windows Hello for Business logons, where deployed.
+query: |
+  SELECT source, record_key, ts, coalesce(account, host) AS entity FROM "SecurityEvent"
+  WHERE action = '4768'
+    AND (ed(raw, 'CertIssuerName') IS NOT NULL OR ed(raw, 'CertSerialNumber') IS NOT NULL
+         OR ed(raw, 'PreAuthType') IN ('15', '16', '17'))
+    AND NOT EXISTS (SELECT 1 FROM assets a
+                    WHERE lower(coalesce(ed(raw, 'TargetUserName'), '')) = a.host || '$'
+                      AND replace(coalesce(ed(raw, 'IpAddress'), ''), '::ffff:', '') = a.ip)

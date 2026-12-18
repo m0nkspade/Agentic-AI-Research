@@ -1,0 +1,19 @@
+id: FR-13
+title: Certificate request that supplies its own subject alternative name
+status: frozen
+date: 2026-12-18
+references: [specterops-2021-certified-preowned, elastic-detection-rules-pinned, gtig-mandiant-2026-artex-and-friends]
+attack: [T1649]
+log_sources: [SecurityEvent]
+level: high
+logic: |
+  AD CS events 4886 (request received) or 4887 (issued) whose request attributes carry a SAN
+  (san:, upn=, dns=). Supplying a SAN lets a low-privileged user ask for a certificate as any
+  account (ESC1 when the template allows it, ESC6 when the CA does). Certified Pre-Owned and the
+  joint AD guidance both name these events for this.
+falsepositives: |
+  Templates that legitimately let enrollees supply the subject (web server certificates).
+query: |
+  SELECT source, record_key, ts, coalesce(account, host) AS entity FROM "SecurityEvent"
+  WHERE action IN ('4886', '4887', '4888')
+    AND regexp_matches(lower(coalesce(js(raw, '$.Attributes'), ed(raw, 'Attributes'), '')), 'san:|upn=|dns=|email=|url=')

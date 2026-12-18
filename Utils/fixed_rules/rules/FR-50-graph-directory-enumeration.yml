@@ -1,0 +1,26 @@
+id: FR-50
+title: Directory enumeration through Microsoft Graph (AzureHound-style breadth or tool user agent)
+status: frozen
+date: 2026-12-18
+references: [msft-2025-storm-0501, sigmahq-rules-pinned, gtig-mandiant-2026-artex-and-friends]
+attack: [T1087.004, T1069.003, T1526]
+log_sources: [MicrosoftGraphActivityLogs]
+level: low
+logic: |
+  One identity from one address reading 6 or more distinct kinds of directory object (users,
+  groups, servicePrincipals, applications, directoryRoles, roleManagement, devices, domains,
+  policies, organization, oauth2PermissionGrants, administrativeUnits) within 5 minutes, or a
+  user agent of a known enumeration tool (AzureHound, ROADtools, GraphRunner).
+falsepositives: |
+  Admin portals and identity-governance tools.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr50 AS
+  SELECT source, record_key, ts,
+         coalesce(js(raw, '$.UserId'), js(raw, '$.ServicePrincipalId'), '-') || '@' || coalesce(src_ip, '-') AS entity,
+         regexp_extract(lower(target), '^/(v1\.0|beta)/(users|groups|serviceprincipals|applications|directoryroles|rolemanagement|devices|domains|policies|organization|oauth2permissiongrants|administrativeunits|directoryobjects|contacts|identity)', 2) AS val
+  FROM "MicrosoftGraphActivityLogs"
+  WHERE regexp_matches(lower(coalesce(target, '')), '^/(v1\.0|beta)/(users|groups|serviceprincipals|applications|directoryroles|rolemanagement|devices|domains|policies|organization|oauth2permissiongrants|administrativeunits|directoryobjects|contacts|identity)');
+  SELECT source, record_key, ts, entity, seen FROM burst('fr50', 6, 300)
+  UNION ALL
+  SELECT source, record_key, ts, coalesce(src_ip, '-'), NULL FROM "MicrosoftGraphActivityLogs"
+  WHERE regexp_matches(lower(coalesce(ua, '')), 'azurehound|roadtools|roadrecon|graphrunner|aadinternals')

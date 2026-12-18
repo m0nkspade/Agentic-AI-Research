@@ -1,0 +1,16 @@
+id: FR-34
+title: AMSI or PowerShell logging bypass
+status: frozen
+date: 2026-12-18
+references: [sigmahq-rules-pinned, cisa-2026-aof-alert]
+attack: [T1562.001, T1562.003]
+log_sources: [triage-powershell, PSTranscript_CL, triage-windows-powershell, DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog]
+level: high
+logic: |
+  Script text or command lines that tamper with AMSI (AmsiUtils, amsiInitFailed,
+  AmsiScanBuffer patching) or turn off PowerShell history and script-block logging.
+falsepositives: |
+  Security research on the host.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM cmdtext
+  WHERE regexp_matches(lt, 'amsiutils|amsiinitfailed|amsiscanbuffer|amsicontext|set-psreadlineoption\s.*-historysavestyle\s+savenothing|(set-itemproperty|new-itemproperty|reg(\.exe)?\s+add)[^;\n]*enablescriptblocklogging[^;\n]*(-value\s+0|/d\s+0)|remove-item(property)?[^;\n]*scriptblocklogging')

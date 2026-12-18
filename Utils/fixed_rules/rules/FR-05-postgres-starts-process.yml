@@ -1,0 +1,19 @@
+id: FR-05
+title: PostgreSQL server process starts an operating-system command
+status: frozen
+date: 2026-12-18
+references: [unit42-2020-pgminer, wiz-2025-postgres-cpu-hu, elastic-detection-rules-pinned, msft-2026-artex-defenders]
+attack: [T1059.004, T1190, T1505.001]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog]
+level: high
+logic: |
+  Any child of the database server process (postgres / postmaster) that is not PostgreSQL
+  itself. COPY ... FROM PROGRAM, untrusted procedural languages and malicious extensions all
+  surface as postgres starting a shell; the guidance flags this as the sign of database-borne
+  command execution.
+falsepositives: |
+  archive_command / restore_command scripts configured by the DBA.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM proc
+  WHERE regexp_matches(parent_process, '^(postgres|postmaster|postgres\.exe|pg_ctl(\.exe)?)$')
+    AND NOT regexp_matches(coalesce(process, ''), '^(postgres|postmaster|postgres\.exe|pg_ctl(\.exe)?|initdb|pg_basebackup)$')

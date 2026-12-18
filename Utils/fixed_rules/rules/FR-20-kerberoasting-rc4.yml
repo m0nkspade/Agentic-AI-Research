@@ -1,0 +1,20 @@
+id: FR-20
+title: Service ticket with RC4 encryption for a user service account (Kerberoasting)
+status: frozen
+date: 2026-12-18
+references: [msft-2024-kerberoasting, sigmahq-rules-pinned]
+attack: [T1558.003]
+log_sources: [SecurityEvent]
+level: medium
+logic: |
+  Event 4769 (service ticket issued) with ticket encryption type 0x17 or 0x18 (RC4) for a
+  service that is not a computer account or krbtgt. The joint AD guidance: in a domain using
+  AES, RC4 service tickets for user-held SPNs are the Kerberoasting signature.
+falsepositives: |
+  Legacy applications that only support RC4.
+query: |
+  SELECT source, record_key, ts, coalesce(account, '-') AS entity FROM "SecurityEvent"
+  WHERE action = '4769'
+    AND lower(coalesce(ed(raw, 'TicketEncryptionType'), '')) IN ('0x17', '0x18')
+    AND coalesce(ed(raw, 'Status'), '0x0') = '0x0'
+    AND NOT regexp_matches(lower(coalesce(ed(raw, 'ServiceName'), '')), '\$$|^krbtgt')

@@ -1,0 +1,26 @@
+id: FR-04
+title: Web request burst from one client (many distinct paths with many client errors)
+status: frozen
+date: 2026-12-18
+references: [msft-2026-artex-defenders, gtig-mandiant-2026-artex-and-friends, anthropic-2025-ai-espionage]
+attack: [T1595, T1190]
+log_sources: [AGWAccessLogs]
+level: low
+logic: |
+  Microsoft's ARTEX web-burst analytic: one client address requesting 100 or more distinct paths
+  with 50 or more client errors (4xx) within a minute, at the application gateway. GTIG/Mandiant
+  describe ARTEX fuzzing hundreds of paths and mapping endpoints from 200 versus 403 answers;
+  Anthropic describes request rates no person could sustain.
+falsepositives: |
+  Crawlers, uptime monitors and load tests.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr04 AS
+  SELECT source, record_key, ts, src_ip AS entity,
+         count(DISTINCT lower(target)) OVER w AS paths,
+         sum(CASE WHEN try_cast(status AS INTEGER) BETWEEN 400 AND 499 THEN 1 ELSE 0 END) OVER w AS errs
+  FROM "AGWAccessLogs" WHERE src_ip IS NOT NULL
+  WINDOW w AS (PARTITION BY src_ip ORDER BY ts RANGE BETWEEN INTERVAL 60 SECOND PRECEDING AND CURRENT ROW);
+  CREATE OR REPLACE TEMP VIEW fr04x AS SELECT entity, ts AS cross_ts FROM fr04 WHERE paths >= 100 AND errs >= 50;
+  SELECT f.source, f.record_key, f.ts, f.entity, x.cross_ts AS seen
+  FROM fr04 f ASOF JOIN fr04x x ON f.entity = x.entity AND x.cross_ts >= f.ts
+  WHERE x.cross_ts - f.ts <= INTERVAL 60 SECOND

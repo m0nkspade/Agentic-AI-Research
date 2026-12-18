@@ -1,0 +1,23 @@
+id: FR-10
+title: Kubernetes service-account token used from outside the cluster or by a hand-run client
+status: frozen
+date: 2026-12-18
+references: [msft-2021-k8s-threat-matrix, elastic-detection-rules-pinned, msft-2026-artex-defenders]
+attack: [T1528, T1550.001]
+log_sources: [logs-k8s.audit]
+level: medium
+logic: |
+  A request authenticated as a service account whose source address is not a cluster node,
+  pod or service address (k3s defaults 10.42.0.0/16 and 10.43.0.0/16), or whose client is a
+  generic HTTP tool (curl, python-requests, wget, Go's default client) rather than an in-cluster
+  controller. The threat matrix's "Access container service account": a token taken from a pod
+  and replayed elsewhere.
+falsepositives: |
+  CI systems outside the cluster that deploy with a service-account token.
+query: |
+  SELECT source, record_key, ts, coalesce(account, '-') AS entity FROM "logs-k8s.audit"
+  WHERE account LIKE 'system:serviceaccount:%'
+    AND js(raw, '$._source.k8s.audit.stage') IN ('ResponseComplete', 'Panic')
+    AND ((src_ip IS NOT NULL AND NOT regexp_matches(src_ip, '^(10\.42\.|10\.43\.|127\.|::1)')
+          AND src_ip NOT IN (SELECT ip FROM assets WHERE role = 'k8s-node'))
+      OR regexp_matches(lower(coalesce(ua, '')), '^(curl|python-requests|python-urllib|wget|go-http-client|okhttp|postman|httpie)'))

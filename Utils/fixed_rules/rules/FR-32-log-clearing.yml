@@ -1,0 +1,21 @@
+id: FR-32
+title: Event logs cleared, audit policy removed or shell history wiped
+status: frozen
+date: 2026-12-18
+references: [sigmahq-rules-pinned, cisa-2023-aa23-144a-volt-typhoon]
+attack: [T1070.001, T1070.003, T1562.002]
+log_sources: [SecurityEvent, triage-system, DeviceProcessEvents, triage-sysmon, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: high
+logic: |
+  Security event 1102 or System event 104 (log cleared); wevtutil cl, Clear-EventLog,
+  Remove-EventLog, auditpol /clear or /remove; on Linux, history -c, unset HISTFILE, truncating
+  shell history or deleting files under /var/log.
+falsepositives: |
+  Lab rebuilds; log rotation tools (not matched: they do not use these commands).
+query: |
+  SELECT source, record_key, ts, host AS entity FROM "SecurityEvent" WHERE action = '1102'
+  UNION ALL
+  SELECT source, record_key, ts, host FROM "triage-system" WHERE action = '104'
+  UNION ALL
+  SELECT source, record_key, ts, host FROM cmdtext
+  WHERE regexp_matches(lt, 'wevtutil(\.exe)?\s+(cl|clear-log)\b|clear-eventlog|remove-eventlog|auditpol(\.exe)?\s.*/(clear|remove)|\bhistory\s+-c\b|unset\s+histfile|histfile=/dev/null|>\s*~?/?[a-z/]*\.bash_history|rm\s+(-[rf]+\s+)?/var/log/|shred\s.*(/var/log|history)|journalctl\s.*--vacuum')

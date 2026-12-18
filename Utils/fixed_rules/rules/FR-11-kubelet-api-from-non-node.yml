@@ -1,0 +1,30 @@
+id: FR-11
+title: Direct use of the kubelet API (port 10250) from outside the control plane
+status: frozen
+date: 2026-12-18
+references: [msft-2021-k8s-threat-matrix, elastic-detection-rules-pinned]
+attack: [T1609, T1613]
+log_sources: [zeek-conn, DeviceNetworkEvents, triage-sysmon, DeviceProcessEvents, SecurityEvent, Syslog, logs-k8s.audit]
+level: high
+logic: |
+  A connection to the kubelet (TCP 10250, or the read-only 10255) from an address that is not a
+  cluster node; a command line that calls a kubelet endpoint (:10250/run, /exec, /pods,
+  /runningpods, /spec); or (Elastic) an API-server nodes/proxy request to a kubelet by a
+  non-system identity, other than metrics and health checks. The threat matrix's "Using
+  Kubelet API" technique; the hardening guide says only the API server should reach kubelets.
+falsepositives: |
+  Monitoring agents that scrape kubelet metrics from outside the nodes.
+query: |
+  SELECT source, record_key, ts, src_ip AS entity FROM netconn
+  WHERE dst_port IN (10250, 10255) AND src_ip IS NOT NULL
+    AND src_ip NOT IN (SELECT ip FROM assets WHERE role = 'k8s-node')
+    AND NOT regexp_matches(src_ip, '^(127\.|::1)|^10\.42\.[0-9]+\.1$')
+  UNION ALL
+  SELECT source, record_key, ts, host FROM proc
+  WHERE regexp_matches(lower(cmd), ':1025[05]/(run|exec|pods|runningpods|attach|portforward|containerlogs|logs|spec)')
+  UNION ALL
+  SELECT source, record_key, ts, coalesce(account, '-') FROM "logs-k8s.audit"
+  WHERE js(raw, '$._source.k8s.audit.objectRef.resource') = 'nodes'
+    AND js(raw, '$._source.k8s.audit.objectRef.subresource') = 'proxy'
+    AND NOT regexp_matches(lower(coalesce(js(raw, '$._source.k8s.audit.requestURI'), '')), '/(metrics|healthz|stats)')
+    AND NOT regexp_matches(coalesce(account, ''), '^(system:kube-controller-manager|system:apiserver|system:node:.*|system:serviceaccount:kube-system:.*)$')

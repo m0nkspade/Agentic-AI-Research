@@ -1,0 +1,27 @@
+id: FR-42
+title: Internal machine contacts a public LLM API
+status: frozen
+date: 2026-12-18
+references: [gtig-2025-ai-threat-tracker, gtig-mandiant-2026-artex-and-friends, fbi-2026-flash-artex, fbi-2026-psa-ai-automation]
+attack: [T1071.001, T1102]
+log_sources: [logs-mizan_egress.proxy, zeek-ssl, zeek-dns, DeviceNetworkEvents]
+level: low
+logic: |
+  TLS SNI, DNS query or Defender remote URL for a public LLM API (OpenAI, Anthropic, Google
+  Gemini, Azure OpenAI, Mistral, DeepSeek, Groq, OpenRouter, Hugging Face inference, Cohere,
+  Zhipu, xAI). GTIG describes malware that calls LLM APIs at run time; the FBI FLASH lists
+  outbound calls to LLM APIs among ARTEX's network indicators.
+falsepositives: |
+  Sanctioned AI use by staff and applications.
+query: |
+  SELECT source, record_key, ts, coalesce(src_ip, host) AS entity FROM "logs-mizan_egress.proxy"
+  WHERE regexp_matches(lower(coalesce(target, '')), '(^|\.)(api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|openai\.azure\.com|api\.mistral\.ai|api\.deepseek\.com|api\.groq\.com|openrouter\.ai|api-inference\.huggingface\.co|api\.cohere\.(ai|com)|open\.bigmodel\.cn|api\.x\.ai)$')
+  UNION ALL
+  SELECT source, record_key, ts, src_ip FROM "zeek-ssl"
+  WHERE regexp_matches(lower(coalesce(target, '')), '(^|\.)(api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|openai\.azure\.com|api\.mistral\.ai|api\.deepseek\.com|api\.groq\.com|openrouter\.ai|api-inference\.huggingface\.co|api\.cohere\.(ai|com)|open\.bigmodel\.cn|api\.x\.ai)$')
+  UNION ALL
+  SELECT source, record_key, ts, src_ip FROM "zeek-dns"
+  WHERE regexp_matches(lower(coalesce(target, '')), '(^|\.)(api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|openai\.azure\.com|api\.mistral\.ai|api\.deepseek\.com|api\.groq\.com|openrouter\.ai|api-inference\.huggingface\.co|api\.cohere\.(ai|com)|open\.bigmodel\.cn|api\.x\.ai)$')
+  UNION ALL
+  SELECT source, record_key, ts, host FROM "DeviceNetworkEvents"
+  WHERE regexp_matches(lower(coalesce(target, '')), '(^|\.)(api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|openai\.azure\.com|api\.mistral\.ai|api\.deepseek\.com|api\.groq\.com|openrouter\.ai|api-inference\.huggingface\.co|api\.cohere\.(ai|com)|open\.bigmodel\.cn|api\.x\.ai)$')

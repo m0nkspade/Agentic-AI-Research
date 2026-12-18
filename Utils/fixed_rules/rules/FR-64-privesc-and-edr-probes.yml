@@ -1,0 +1,19 @@
+id: FR-64
+title: Privilege-escalation probes or security-tool discovery on a host
+status: frozen
+date: 2026-12-18
+references: [msft-2026-cyberstrikeai-linux, unit42-2026-agentic-attacks, msft-2025-storm-0501, cisa-2026-aof-alert]
+attack: [T1548, T1518.001, T1082]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: medium
+logic: |
+  Commands that probe for privilege escalation (sudo -l / sudo -n -l, pkexec, find -perm for
+  SUID/SGID files, getcap -r) or look for the security tools before acting: strace or ps/grep for
+  the Defender for Endpoint daemon (wdavdaemon, mdatp) or other EDR processes, find commands that
+  exclude EDR vendor paths, and sc query sense / windefend. Microsoft (CyberStrikeAI, Storm-0501)
+  and Unit 42 describe these probes; CISA's AOF alert warns of agents disabling security tools.
+falsepositives: |
+  Administrators and monitoring checking the EDR's state.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM cmdtext
+  WHERE regexp_matches(lt, '\bsudo\s+(-n\s+)?-l\b|\bpkexec\b|\bfind\s[^|;]*-perm\s+(-4000|-u=s|/4000|-2000|-g=s|/2000|/6000|-6000)|\bgetcap\s+-r|\bstrace\s[^|;]*(wdavdaemon|mdatp)|\b(ps|pgrep|pidof|grep|tasklist|get-process)\b[^|;]*(wdavdaemon|mdatp|mssense|sensecncproxy|msmpeng|falcon-sensor|crowdstrike|sentinelone|cbagent|carbonblack|elastic-agent|osqueryd|cylance)|\bfind\s[^|;]*-not\s+-path[^|;]*(microsoft|mdatp|crowdstrike|sentinel|falcon)|\bsc(\.exe)?\s+query\s+(sense|windefend)\b')

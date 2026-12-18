@@ -1,0 +1,17 @@
+id: FR-40
+title: Tool or payload downloaded with a built-in binary (ingress tool transfer)
+status: frozen
+date: 2026-12-18
+references: [msft-2026-storm-3358-artex, msft-2023-kinsing-k8s, mandiant-2021-azure-runcommand, cisa-2024-lotl]
+attack: [T1105, T1059]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: medium
+logic: |
+  certutil -urlcache/-split -f, bitsadmin /transfer, Start-BitsTransfer, Invoke-WebRequest
+  -OutFile, Net.WebClient DownloadFile/DownloadString, IEX of a downloaded string, curl or wget
+  piped into a shell, or curl/wget saving an executable or script to disk.
+falsepositives: |
+  Installers and package managers run by administrators.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM cmdtext
+  WHERE regexp_matches(lt, 'certutil(\.exe)?\s[^|;]*(-urlcache|-verifyctl|-split\s+-f)|bitsadmin(\.exe)?\s[^|;]*/(transfer|addfile)|start-bitstransfer|invoke-webrequest\s[^|;]*-outfile|\b(iwr|wget|curl)\s[^|;]*-outfile|downloadfile\(|downloadstring\(|downloaddata\(|\b(iex|invoke-expression)\b[^;]*(downloadstring|iwr|irm|invoke-webrequest|invoke-restmethod)|\b(curl|wget)\s[^|;]*https?://[^|;]*\|\s*(ba|da|z)?sh\b|\b(curl|wget)\s[^|;]*https?://[^|;]*\|\s*python|\b(curl|wget)\s[^|;]*(-o|-O|--output)\s+[^\s]*\.(exe|dll|ps1|sh|py|elf|bin)\b')

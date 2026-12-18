@@ -1,0 +1,25 @@
+id: FR-02
+title: Server-side script file written under a web root
+status: frozen
+date: 2026-12-18
+references: [nsa-asd-2020-webshell, msft-2021-webshell-rise, msft-2020-ghost-in-the-shell, fbi-2026-flash-artex, unit42-2026-agentic-attacks]
+attack: [T1505.003, T1105]
+log_sources: [DeviceFileEvents, triage-sysmon]
+level: high
+logic: |
+  A file with a server-side script extension (.aspx .ashx .asmx .asp .cshtml .php .jsp .jspx
+  .war, or web.config) created, modified or renamed under a web root (\inetpub\, \wwwroot\,
+  /var/www/, Tomcat webapps). The guidance recommends file-integrity monitoring of web
+  directories and treating changes outside a deployment as a web shell until shown otherwise.
+falsepositives: |
+  Application deployments and ASP.NET's own temporary compilation (not under the web root).
+query: |
+  SELECT source, record_key, ts, host AS entity FROM "DeviceFileEvents"
+  WHERE action IN ('FileCreated', 'FileModified', 'FileRenamed')
+    AND regexp_matches(lower(target), '(\\inetpub\\|\\wwwroot\\|/var/www/|/webapps/)')
+    AND regexp_matches(lower(target), '\.(aspx|ashx|asmx|asp|cshtml|php[0-9]?|phtml|jsp|jspx|war)$|\\web\.config$')
+  UNION ALL
+  SELECT source, record_key, ts, host FROM "triage-sysmon"
+  WHERE action = 'FileCreate'
+    AND regexp_matches(lower(target), '(\\inetpub\\|\\wwwroot\\|/var/www/|/webapps/)')
+    AND regexp_matches(lower(target), '\.(aspx|ashx|asmx|asp|cshtml|php[0-9]?|phtml|jsp|jspx|war)$|\\web\.config$')

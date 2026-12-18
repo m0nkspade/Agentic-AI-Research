@@ -1,0 +1,24 @@
+id: FR-31
+title: Microsoft Defender protection weakened (exclusions, real-time monitoring off, service stopped)
+status: frozen
+date: 2026-12-18
+references: [sigmahq-rules-pinned, elastic-detection-rules-pinned, msft-2023-octo-tempest, cisa-2026-aof-alert]
+attack: [T1562.001]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: high
+logic: |
+  Set-MpPreference / Add-MpPreference adding exclusions or turning protections off, sc
+  stop/config/delete of WinDefend, MpCmdRun -RemoveDefinitions, or registry writes of
+  DisableAntiSpyware / DisableRealtimeMonitoring / Exclusions by command line or by Sysmon
+  registry events.
+falsepositives: |
+  Administrators adding exclusions for performance (should go through policy, not ad hoc).
+query: |
+  SELECT source, record_key, ts, host AS entity FROM cmdtext
+  WHERE (regexp_matches(lt, '(set|add)-mppreference') AND regexp_matches(lt, '-exclusion|-disable[a-z]+\s+(\$true|1)|-mapsreporting\s+(0|disabled)|-submitsamplesconsent\s+2|-puaprotection\s+(0|disabled)'))
+     OR regexp_matches(lt, '\bsc(\.exe)?\s+(stop|config|delete)\s+windefend|mpcmdrun(\.exe)?\s.*-removedefinitions|stop-service\s.*windefend')
+     OR regexp_matches(lt, 'reg(\.exe)?\s+add\s.*windows defender.*(disableantispyware|disablerealtimemonitoring|disablebehaviormonitoring|\\exclusions\\)')
+  UNION ALL
+  SELECT source, record_key, ts, host FROM "triage-sysmon"
+  WHERE action = 'RegistryValueSet'
+    AND regexp_matches(lower(target), '\\windows defender\\(exclusions\\|real-time protection\\disable|disableantispyware)')
