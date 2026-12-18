@@ -9,7 +9,7 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 | Work | State |
 |---|---|
 | Survey of datasets, research questions and gaps | Done, 10 Dec 2026 ([the gaps doc](Docs/Agentic-attack-detection-datasets-questions-gaps.docx)) |
-| Public datasets | 10 downloaded (not in git), all on the external SanDisk: nine public sets, about 15 GB, plus AIR-DS-2026-001 |
+| Public datasets | 11 downloaded (not in git), all on the external SanDisk: ten public sets, about 15.5 GB, plus AIR-DS-2026-001 |
 | Labeling AIR-DS-2026-001 (ARTEX vs Mizan Chain) | Guide written; labeling tool built ([`Utils/labeling/`](Utils/labeling/)); no batches reviewed yet |
 | Gap A baseline: stock alerts | Scored 17 Dec 2026: vendor alerts reach 49 of 135 steps (36%), all alerts 74 (55%) ([results](Docs/alert-baseline.md)) |
 | Azure cyber range | Provisioning script written ([`range.sh`](Scripts/range/azure/range.sh)) |
@@ -29,7 +29,7 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 
 ## The gap
 
-As of December 2026 there is exactly one public dataset of a real ARTEX intrusion, AIR-DS-2026-001. It is a single run, unlabeled, and licensed for non-commercial use only. The closest labeled data is ANT, but only 416 of its 3,114 episodes are cyber misuse, all against one toy app (OWASP Juice Shop). The classic intrusion benchmarks (CIC-IDS2018, OpTC, LANL, AIT, BOTSv3) contain only human or scripted attackers.
+As of December 2026 there is exactly one public dataset of a real ARTEX intrusion of an enterprise, AIR-DS-2026-001. It is a single run, unlabeled, and licensed for non-commercial use only. The only labeled ARTEX data is the ARTEX Agentic Web Attack Dataset (Zenodo, 10 Dec 2026): two short ARTEX sessions against one toy app (OWASP Juice Shop), alongside benign, scanner and human sessions. The largest labeled agent-traffic set is ANT, but only 416 of its 3,114 episodes are cyber misuse, again all against Juice Shop. No public ARTEX data covers WordPress or other PHP targets: arXiv 2611.07611 ran ARTEX against CVE-Bench, which includes WordPress and PHP apps, but has not released its runs and will withhold the transcripts and command logs. The classic intrusion benchmarks (CIC-IDS2018, OpTC, LANL, AIT, BOTSv3) contain only human or scripted attackers.
 
 What is missing is a corpus of agent-driven intrusions that is labeled, repeated across many runs and targets, and paired with human, scripted and benign-agent runs on the same environment. Building that corpus is the first planned contribution.
 
@@ -63,7 +63,8 @@ All of these are on the external SanDisk drive, under `/Volumes/SANDISK/Research
 
 | Dataset | Fit | Licence | Local size |
 |---|---|---|---|
-| AIR-DS-2026-001, ARTEX vs Mizan Chain | High: the only real ARTEX telemetry | CC BY-NC 4.0 (**NC**), gated | none (on the SanDisk: 3.2 GB of logs, 401 GB in all) |
+| AIR-DS-2026-001, ARTEX vs Mizan Chain | High: the only ARTEX intrusion of an enterprise | CC BY-NC 4.0 (**NC**), gated | none (on the SanDisk: 3.2 GB of logs, 401 GB in all) |
+| ARTEX Agentic Web Attack Dataset v1: 2 ARTEX, 3 scanner, 2 human and 20 benign sessions against Juice Shop | High: the only labeled ARTEX traffic, but two short sessions on one toy app | CC BY 4.0 | none (on the SanDisk: 445 MB, unzipped) |
 | Honey for the Agent (DTU): LLMs as SSH operators | High for shell fingerprinting | CC BY 4.0 | 150 MB |
 | AutoPenBench | High, as a data generator | MIT | 2 MB |
 | CVE-Bench | High, as a data generator | Apache-2.0 | 273 MB |
@@ -74,7 +75,7 @@ All of these are on the external SanDisk drive, under `/Volumes/SANDISK/Research
 | Bear Builds Honeynet | Medium: AI-tool probing in the wild | CC BY 4.0 | 1.3 GB |
 | CTU-HONEY-LLM-2 | Low: deception side | CC BY 4.0 | 6 MB |
 
-AIR-DS-2026-001 lives on the SanDisk external drive (`/Volumes/SANDISK/Research/ARTEX/`): the logs plus the PCAPs, disk images and memory dumps, about 401 GB. The repo's logs-only copy was removed on 16 Dec 2026 after a checksum comparison against the drive. The local copies of the nine other datasets were removed on 17 Dec 2026 after the same comparison. ANT, OpTC, AIT, LANL and CSE-CIC-IDS2018 are not downloaded yet. `Scripts/DATA/README.md` lists each dataset's source and licence, the checks run on each download, and why the others were skipped.
+AIR-DS-2026-001 lives on the SanDisk external drive (`/Volumes/SANDISK/Research/ARTEX/`): the logs plus the PCAPs, disk images and memory dumps, about 401 GB. The repo's logs-only copy was removed on 16 Dec 2026 after a checksum comparison against the drive. The local copies of the nine other datasets were removed on 17 Dec 2026 after the same comparison. The ARTEX web-attack set was downloaded straight to the drive on 16 Dec 2026, and all 390 of its files pass its shipped checksums. ANT, OpTC, AIT, LANL and CSE-CIC-IDS2018 are not downloaded yet. `Scripts/DATA/README.md` lists each dataset's source and licence, the checks run on each download, and why the others were skipped.
 
 ## Labeling AIR-DS-2026-001
 
