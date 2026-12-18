@@ -23,7 +23,7 @@ TEMPLATE = os.path.join(HERE, "templates", "acm-interim-layout.docx")
 CONF_SHORT = "KDD '27, August 1–5, 2027, San Jose, CA, USA"
 CONF_LONG = ("Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining "
              "(KDD '27), August 1–5, 2027, San Jose, CA, USA")
-RUNNING_AUTHORS = "J. Zuniga"
+RUNNING_AUTHORS = "J. O. Zuniga and M. Khan"
 
 FIG = {"fig:attackpath": 1, "fig:pipeline": 2, "fig:timeline": 3, "fig:tactics": 4}
 TAB = {"tab:files": 1, "tab:sources": 2, "tab:coverage": 3, "tab:why": 4}
@@ -119,9 +119,13 @@ def resolve_refs(tex, secrefs):
 
 def front_matter():
     main = read("main-acm.tex")
-    get = lambda cmd: re.search(r"\\%s\{(.*?)\}\n?" % cmd, main).group(1)
-    return {"title": re.search(r"\\title\{(.*?)\}\n", main).group(1), "author": get("author"),
-            "institution": get("institution"), "country": get("country"), "email": get("email"),
+    get = lambda cmd, s: re.search(r"\\%s\{(.*?)\}\n?" % cmd, s).group(1)
+    # One block per \author{...}, each followed by its own \affiliation and \email.
+    head = main[main.index("\\author{"):main.index("\\begin{abstract}")]
+    authors = [{"name": get("author", b), "institution": get("institution", b),
+                "country": get("country", b), "email": get("email", b)}
+               for b in re.split(r"\n(?=\\author\{)", head)]
+    return {"title": re.search(r"\\title\{(.*?)\}\n", main).group(1), "authors": authors,
             "ccs": re.findall(r"\\ccsdesc(?:\[\d+\])?\{(.*?)\}\n", main),
             "keywords": re.search(r"\\keywords\{(.*?)\}\n", main).group(1), "main": main}
 
@@ -135,13 +139,15 @@ def document(fm):
     body = macros(resolve_refs(floats(body), secrefs))
     ccs = "; ".join(r"\textbullet{} \textbf{%s} $\rightarrow$ \textit{%s}" % tuple(c.split("~", 1))
                     for c in fm["ccs"])
+    author_tex = r" \and ".join(r"%s\\ %s\\ %s\\ %s" % (a["name"], a["institution"], a["country"], a["email"])
+                               for a in fm["authors"])
     return rf"""\documentclass{{article}}
 \newcommand{{\todo}}[1]{{\textbf{{[TODO: #1]}}}}
 \newcommand{{\artex}}{{ARTEX}}
 \newcommand{{\airds}}{{AIR-DS-2026-001}}
 \newcommand{{\stp}}[1]{{S-#1}}
 \title{{{fm["title"]}}}
-\author{{{fm["author"]}\\ {fm["institution"]}\\ {fm["country"]}\\ {fm["email"]}}}
+\author{{{author_tex}}}
 \date{{}}
 \begin{{document}}
 \maketitle
@@ -249,7 +255,7 @@ def document_xml(s, fm, template_doc):
             p = set_style(p, next_style)
             if next_style == "KeyWords" and not refformat_done:
                 p += simple_para("RefFormatHead", "ACM Reference Format:")
-                p += simple_para("RefFormatPara", f"{fm['author']}. 2027. {fm['title']}. In {CONF_LONG}. "
+                p += simple_para("RefFormatPara", f"{' and '.join(a['name'] for a in fm['authors'])}. 2027. {fm['title']}. In {CONF_LONG}. "
                                  "ACM, New York, NY, USA. https://doi.org/10.1145/nnnnnnn.nnnnnnn")
                 refformat_done = True
             next_style = None
@@ -267,7 +273,7 @@ def document_xml(s, fm, template_doc):
     authors = list(re.finditer(r'<w:pStyle w:val="Authors" />', s))[-1]
     close = s.index("</w:pPr>", authors.start())
     s = s[:close] + one + s[close:]
-    # A single author is centred (the template's Authors style assumes a three-column author grid).
+    # Authors are centred, one per paragraph (the template's Authors style assumes a three-column grid).
     s = s.replace('<w:pStyle w:val="Authors" />', '<w:pStyle w:val="Authors" /><w:jc w:val="center" />')
 
     s = s.replace('<w:tblStyle w:val="Table" />', '<w:tblStyle w:val="Table" /><w:tblBorders>'

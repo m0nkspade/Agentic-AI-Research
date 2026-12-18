@@ -18,7 +18,7 @@
 \usepackage{pgfplotstable}
 \pgfplotsset{compat=1.18}
 \usepackage[hidelinks]{hyperref}
-\usepackage{url}
+\usepackage{xurl}  % url, with breaks anywhere, so long URLs stay inside the column
 
 \sisetup{group-separator={,},group-minimum-digits=4}
 
@@ -36,7 +36,11 @@
 \author{\IEEEauthorblockN{Anonymous Author(s)}
 \IEEEauthorblockA{Submission under double-blind review}}
 \else
-\author{\IEEEauthorblockN{Joshua Zuniga}
+\author{\IEEEauthorblockN{Joshua O. Zuniga}
+\IEEEauthorblockA{\todo{affiliation}\\
+\todo{email}}
+\and
+\IEEEauthorblockN{Moazzam Khan}
 \IEEEauthorblockA{\todo{affiliation}\\
 \todo{email}}}
 \fi
