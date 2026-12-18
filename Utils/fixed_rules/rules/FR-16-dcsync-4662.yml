@@ -1,0 +1,21 @@
+id: FR-16
+title: Directory replication rights used by an account that is not a domain controller (DCSync)
+status: frozen
+date: 2026-12-18
+references: [sigmahq-rules-pinned, elastic-detection-rules-pinned, msft-2026-artex-defenders, asd-2024-ad-compromises]
+attack: [T1003.006]
+log_sources: [SecurityEvent]
+level: high
+logic: |
+  Event 4662 on a domain controller with the DS-Replication-Get-Changes(-All / -In-Filtered-Set)
+  GUIDs in its properties, by an account that is not a domain controller's machine account and
+  not a directory-synchronisation account (Entra Connect MSOL_, cloud-sync pGMSA_ / AAD_). The
+  joint AD guidance gives exactly this analytic.
+falsepositives: |
+  Other legitimate replication services (identity governance tools) that hold replication rights.
+query: |
+  SELECT source, record_key, ts, lower(js(raw, '$.SubjectUserName')) AS entity FROM "SecurityEvent"
+  WHERE action = '4662'
+    AND regexp_matches(lower(coalesce(js(raw, '$.Properties'), '')), '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|89e95b76-444d-4c62-991a-0facbeda640c|9923a32a-3607-11d2-b9be-0000f87a36b2')
+    AND lower(coalesce(js(raw, '$.SubjectUserName'), '')) NOT IN (SELECT host || '$' FROM assets WHERE role = 'domain-controller')
+    AND NOT regexp_matches(lower(coalesce(js(raw, '$.SubjectUserName'), '')), '^(msol_|pgmsa_|aad_|provagent)')

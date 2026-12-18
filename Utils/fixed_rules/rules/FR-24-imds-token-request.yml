@@ -1,0 +1,17 @@
+id: FR-24
+title: Instance metadata or managed-identity token requested from a command line
+status: frozen
+date: 2026-12-18
+references: [msft-2021-k8s-threat-matrix, unit42-2026-agentic-attacks]
+attack: [T1552.005, T1528]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: medium
+logic: |
+  A command or script that calls the Azure Instance Metadata Service (169.254.169.254) or the
+  managed-identity token endpoint: how an intruder on a VM turns the VM's identity into a cloud
+  access token. Cloud agents call IMDS from their own binaries, not from shells.
+falsepositives: |
+  Administrators testing managed identity with curl.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM cmdtext
+  WHERE regexp_matches(lt, '169\.254\.169\.254|metadata/identity/oauth2/token|\$env:identity_endpoint|\$identity_endpoint|msi_endpoint|metadata\.azure\.com')

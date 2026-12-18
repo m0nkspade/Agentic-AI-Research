@@ -1,0 +1,29 @@
+id: FR-58
+title: Connection to a webhook, out-of-band testing, tunnelling, file-sharing or IP-geolocation service
+status: frozen
+date: 2026-12-18
+references: [gtig-mandiant-2026-artex-and-friends, fbi-2026-flash-artex, msft-2026-cyberstrikeai-linux, msft-2023-octo-tempest, sigmahq-rules-pinned]
+attack: [T1567, T1102, T1071.001, T1614]
+log_sources: [logs-mizan_egress.proxy, zeek-dns, zeek-ssl, zeek-http, DeviceNetworkEvents, DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: medium
+logic: |
+  Egress (proxy SNI, DNS query, TLS SNI, HTTP host, Defender remote URL) or a command line naming
+  a service the guidance lists for agent command-and-control and exfiltration: webhook.site
+  (GTIG/Mandiant, FBI), out-of-band testing hosts (interact.sh, oast.*, Burp Collaborator),
+  tunnels (ngrok, trycloudflare), ntfy.sh (Microsoft, CyberStrikeAI), file-sharing sites
+  (transfer.sh, 0x0.st, file.io, temp.sh, gofile, mega, pastebin: Sigma, Octo Tempest), and the
+  api.db-ip.com geolocation lookup (FBI).
+falsepositives: |
+  Developers testing webhooks; staff sharing files.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr58 AS
+  SELECT source, record_key, ts, coalesce(src_ip, host) AS entity, lower(coalesce(target, '')) AS t FROM "logs-mizan_egress.proxy"
+  UNION ALL SELECT source, record_key, ts, src_ip, lower(coalesce(target, '')) FROM "zeek-dns"
+  UNION ALL SELECT source, record_key, ts, src_ip, lower(coalesce(target, '')) FROM "zeek-ssl"
+  UNION ALL SELECT source, record_key, ts, src_ip, lower(split_part(coalesce(target, ''), '/', 1)) FROM "zeek-http"
+  UNION ALL SELECT source, record_key, ts, host, lower(regexp_extract(coalesce(target, ''), '^(https?://)?([^/:]+)', 2)) FROM "DeviceNetworkEvents";
+  SELECT source, record_key, ts, entity FROM fr58
+  WHERE regexp_matches(t, '(^|\.)(webhook\.site|requestbin\.(com|net)|pipedream\.net|interact\.sh|oast\.(fun|live|me|online|pro|site)|oastify\.com|burpcollaborator\.net|dnslog\.cn|ngrok(-free)?\.(io|app|dev)|trycloudflare\.com|ntfy\.sh|transfer\.sh|0x0\.st|file\.io|temp\.sh|gofile\.io|mega\.(nz|co\.nz|io)|pastebin\.com|paste\.ee|termbin\.com|api\.db-ip\.com)$')
+  UNION ALL
+  SELECT source, record_key, ts, host FROM cmdtext
+  WHERE regexp_matches(lt, '(https?://|@|\s)([a-z0-9-]+\.)*(webhook\.site|requestbin\.(com|net)|pipedream\.net|interact\.sh|oast\.(fun|live|me|online|pro|site)|oastify\.com|burpcollaborator\.net|ngrok(-free)?\.(io|app|dev)|trycloudflare\.com|ntfy\.sh|transfer\.sh|0x0\.st|file\.io|temp\.sh|gofile\.io|pastebin\.com|api\.db-ip\.com)\b')

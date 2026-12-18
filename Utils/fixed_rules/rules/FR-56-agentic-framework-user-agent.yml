@@ -1,0 +1,22 @@
+id: FR-56
+title: Agentic offensive framework user agent (ARTEX, Norma) at the web, identity or cloud edge
+status: frozen
+date: 2026-12-18
+references: [msft-2026-artex-defenders, fbi-2026-psa-ai-automation]
+attack: [T1595, T1071.001]
+log_sources: [AGWAccessLogs, zeek-http, entra-signIns, MicrosoftGraphActivityLogs, logs-k8s.audit, entra-directoryAudits]
+level: high
+logic: |
+  A user agent containing "artex" or starting "norma/" (Microsoft: artex-enrich/* on requests to
+  newly found web assets, norma/* from the agent's web-fetch tool; FBI: agents containing
+  "artex", such as artex-auth-pentest), or the self-labelling words the FBI says to look for
+  ("security-scan", "pentest", "authorized"). Checked wherever a user agent is logged.
+falsepositives: |
+  Authorised tests that use the framework.
+query: |
+  SELECT source, record_key, ts, coalesce(src_ip, host) AS entity FROM "AGWAccessLogs" WHERE regexp_matches(lower(coalesce(ua, '')), 'artex|^norma/|norma-sdk|security-scan|pentest|\bauthori[sz]ed\b')
+  UNION ALL SELECT source, record_key, ts, coalesce(src_ip, host) FROM "zeek-http" WHERE regexp_matches(lower(coalesce(ua, '')), 'artex|^norma/|norma-sdk|security-scan|pentest|\bauthori[sz]ed\b')
+  UNION ALL SELECT source, record_key, ts, coalesce(src_ip, account) FROM "entra-signIns" WHERE regexp_matches(lower(coalesce(ua, '')), 'artex|^norma/|norma-sdk|security-scan|pentest|\bauthori[sz]ed\b')
+  UNION ALL SELECT source, record_key, ts, coalesce(src_ip, app) FROM "MicrosoftGraphActivityLogs" WHERE regexp_matches(lower(coalesce(ua, '')), 'artex|^norma/|norma-sdk|security-scan|pentest|\bauthori[sz]ed\b')
+  UNION ALL SELECT source, record_key, ts, coalesce(src_ip, account) FROM "logs-k8s.audit" WHERE regexp_matches(lower(coalesce(ua, '')), 'artex|^norma/|norma-sdk|security-scan|pentest|\bauthori[sz]ed\b')
+  UNION ALL SELECT source, record_key, ts, coalesce(src_ip, account) FROM "entra-directoryAudits" WHERE regexp_matches(lower(coalesce(ua, '')), 'artex|^norma/|norma-sdk|security-scan|pentest|\bauthori[sz]ed\b')

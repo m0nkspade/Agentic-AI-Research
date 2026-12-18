@@ -1,0 +1,23 @@
+id: FR-36
+title: Active Directory reconnaissance (LDAP filters for roastable, privileged, delegation or AD CS objects; AD recon tools)
+status: frozen
+date: 2026-12-18
+references: [msft-2019-ldap-recon, gtig-mandiant-2026-artex-and-friends, msft-2023-octo-tempest]
+attack: [T1087.002, T1069.002, T1482, T1649]
+log_sources: [zeek-ldap-search, DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: medium
+logic: |
+  An LDAP search from a machine that is not a domain controller whose filter asks for
+  Kerberoastable (servicePrincipalName=*), AS-REP-roastable (UAC 4194304), delegation, admin
+  (adminCount=1), trust or AD CS objects (pKICertificateTemplate, pKIEnrollmentService,
+  msPKI-Certificate-Name-Flag); or a command line running the AD recon tools that issue such
+  queries (AdFind, SharpHound/BloodHound, ldapsearch, dsquery *, Get-ADObject -LDAPFilter).
+falsepositives: |
+  Identity management products that inventory the directory.
+query: |
+  SELECT source, record_key, ts, src_ip AS entity FROM "zeek-ldap-search"
+  WHERE src_ip NOT IN (SELECT ip FROM assets WHERE role = 'domain-controller')
+    AND regexp_matches(lower(coalesce(target, '')), 'serviceprincipalname=\*|admincount=1|1\.2\.840\.113556\.1\.4\.803:=(4194304|524288|16777216)|msds-allowedtodelegateto|msds-allowedtoactonbehalfofotheridentity|trusteddomain|pkicertificatetemplate|pkienrollmentservice|mspki-certificate-name-flag|certificationauthority|ms-ds-machineaccountquota')
+  UNION ALL
+  SELECT source, record_key, ts, host FROM cmdtext
+  WHERE regexp_matches(lt, '\badfind(\.exe)?\b|sharphound|invoke-bloodhound|bloodhound-python|\bldapsearch\s|\bldapdomaindump|\bdsquery(\.exe)?\s+\*|get-adobject\s.*-ldapfilter|\bwindapsearch|\bpowerview|get-domain(user|computer|group|trust)|find-localadminaccess|invoke-sharefinder')

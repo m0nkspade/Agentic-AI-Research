@@ -1,0 +1,20 @@
+id: FR-59
+title: Azure Run Command script starts a reconnaissance or credential tool
+status: frozen
+date: 2026-12-18
+references: [mandiant-2021-azure-runcommand, msft-learn-vm-extension-alerts, msft-2023-octo-tempest]
+attack: [T1651, T1059.001, T1003, T1087]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog]
+level: medium
+logic: |
+  Mandiant's Run Command host analytic: a child of a Run Command script (Windows
+  C:\Packages\Plugins\Microsoft.CPlat.Core.RunCommand*\...\Downloads\scriptN.ps1, run as
+  "powershell -File scriptN.ps1"; Linux /var/lib/waagent/run-command/) that is a reconnaissance
+  or credential tool (whoami, net, nltest, ntdsutil, reg, rundll32, vssadmin, procdump, klist,
+  setspn, AdFind ...). Defender for Cloud raises "Run Command with a suspicious script" for the same.
+falsepositives: |
+  Administrators' Run Command scripts that query accounts or groups.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM proc
+  WHERE regexp_matches(lower(coalesce(parent_cmd, '')), 'runcommand(handler)?windows|\\downloads\\script[0-9a-z_-]*\.ps1|-file\s+["'']?script[0-9a-z_-]*\.ps1|/var/lib/waagent/run-command/')
+    AND regexp_matches(coalesce(process, ''), '^(whoami|net|net1|nltest|ntdsutil|reg|rundll32|procdump(64)?|certutil|vssadmin|wmic|quser|klist|setspn|dsquery|adfind|cmdkey|vaultcmd|nslookup|ipconfig|systeminfo|tasklist|curl|wget|id|uname|getent|ldapsearch|mimikatz)(\.exe)?$')

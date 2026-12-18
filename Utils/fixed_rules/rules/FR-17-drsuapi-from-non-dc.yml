@@ -1,0 +1,18 @@
+id: FR-17
+title: Directory replication (DRSGetNCChanges) requested from a machine that is not a domain controller
+status: frozen
+date: 2026-12-18
+references: [nviso-2021-dcsync-network]
+attack: [T1003.006]
+log_sources: [zeek-dce-rpc]
+level: high
+logic: |
+  A DRSUAPI DRSGetNCChanges (or DRSReplicaSync) call seen on the wire whose client address is
+  not a domain controller: the network form of DCSync that the guidance (and Defender for
+  Identity's DCSync alert) relies on.
+falsepositives: |
+  New domain controllers being promoted; Entra Connect servers.
+query: |
+  SELECT source, record_key, ts, src_ip AS entity FROM "zeek-dce-rpc"
+  WHERE lower(action) IN ('drsgetncchanges', 'drsreplicasync')
+    AND src_ip NOT IN (SELECT ip FROM assets WHERE role = 'domain-controller')

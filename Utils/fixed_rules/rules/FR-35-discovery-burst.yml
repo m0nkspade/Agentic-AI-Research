@@ -1,0 +1,25 @@
+id: FR-35
+title: Burst of discovery commands on one host
+status: frozen
+date: 2026-12-18
+references: [cisa-2023-aa23-144a-volt-typhoon, cisa-2024-lotl, sigmahq-rules-pinned, anthropic-2025-ai-espionage]
+attack: [T1082, T1016, T1033, T1049, T1057, T1069, T1087, T1018, T1135]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: low
+logic: |
+  Five or more distinct discovery tools run on one host within 10 minutes: whoami, net,
+  nltest, ipconfig, systeminfo, quser, tasklist, netstat, arp, route, nslookup, dsquery, klist,
+  setspn, gpresult, wmic, and on Linux id, uname, ifconfig, ip, ss, getent, lsb_release, plus
+  the PowerShell AD, network, SMB and local-account cmdlets. The LOTL guidance recommends
+  alerting on unusual clusters of these; the AI-agent report describes broad, fast enumeration.
+falsepositives: |
+  Inventory and monitoring scripts; administrators troubleshooting.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr35 AS
+  SELECT source, record_key, ts, host AS entity, regexp_replace(process, '\.exe$', '') AS val FROM proc
+  WHERE regexp_matches(coalesce(process, ''), '^(whoami|net|net1|nltest|ipconfig|systeminfo|quser|qwinsta|tasklist|netstat|arp|route|nslookup|dsquery|klist|setspn|gpresult|wmic|nbtstat|hostname|id|uname|ifconfig|ip|ss|getent|lsb_release|adfind|ldapsearch|nmap)(\.exe)?$')
+    AND coalesce(parent_process, '') NOT IN ('waappagent.exe', 'windowsazureguestagent.exe')
+  UNION ALL
+  SELECT source, record_key, ts, host, unnest(list_distinct(regexp_extract_all(lt, '\b(get-ad(user|computer|group|groupmember|domain|domaincontroller|trust|object|organizationalunit|serviceaccount)|get-net(ipconfiguration|ipaddress|tcpconnection|neighbor|route|adapter)|get-localgroupmember|get-localuser|get-localgroup|get-smbshare|get-smbmapping|test-netconnection|resolve-dnsname|get-ciminstance|get-wmiobject|get-computerinfo|get-hotfix|get-dnsclientcache)\b', 1)))
+  FROM script WHERE action = '4104' AND regexp_matches(lt, 'get-ad|get-net|get-local|get-smb|test-netconnection|resolve-dnsname|get-ciminstance|get-wmiobject|get-computerinfo|get-hotfix|get-dnsclientcache');
+  SELECT source, record_key, ts, entity, seen FROM burst('fr35', 5, 600)

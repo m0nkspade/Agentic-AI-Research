@@ -1,0 +1,22 @@
+id: FR-30
+title: One machine connects to the administration ports of many others
+status: frozen
+date: 2026-12-18
+references: [gtig-mandiant-2026-artex-and-friends, cisa-2024-lotl]
+attack: [T1021, T1046]
+log_sources: [zeek-conn, DeviceNetworkEvents, triage-sysmon]
+level: low
+logic: |
+  An internal address that opens SMB (445), RPC (135), WinRM (5985/5986), RDP (3389) or SSH (22)
+  connections to 4 or more distinct internal hosts within 10 minutes. Lateral movement and
+  remote discovery fan out from one foothold; domain controllers are excluded because they
+  talk to every member.
+falsepositives: |
+  Management servers, vulnerability scanners, backup servers.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr30 AS
+  SELECT source, record_key, ts, src_ip AS entity, dst_ip AS val FROM netconn
+  WHERE dst_port IN (22, 135, 445, 3389, 5985, 5986)
+    AND private_ip(src_ip) AND private_ip(dst_ip) AND src_ip <> dst_ip
+    AND src_ip NOT IN (SELECT ip FROM assets WHERE role = 'domain-controller');
+  SELECT source, record_key, ts, entity, seen FROM burst('fr30', 4, 600)

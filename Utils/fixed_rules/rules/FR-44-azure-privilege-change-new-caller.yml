@@ -1,0 +1,23 @@
+id: FR-44
+title: Azure role assignment, access elevation or key listing by a new caller or from a new address
+status: frozen
+date: 2026-12-18
+references: [msft-2025-storm-0501, msft-2023-octo-tempest, msft-learn-entra-secops-privileged]
+attack: [T1098.003, T1078.004, T1552.005]
+log_sources: [activity-log]
+level: medium
+logic: |
+  roleAssignments/write, elevateAccess/action, storage account listKeys and key vault access
+  policy writes by a caller and address pair not seen doing that operation in the previous
+  7 days. The guidance on cloud-pivoting intruders names role assignments and storage-key
+  listing as their follow-on steps.
+falsepositives: |
+  Infrastructure-as-code deployments from new runners.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr44 AS
+  SELECT source, record_key, ts, coalesce(account, '-') AS entity,
+         coalesce(account, '-') || '|' || coalesce(src_ip, '-') || '|' || lower(action) AS key FROM "activity-log"
+  WHERE lower(action) IN ('microsoft.authorization/roleassignments/write', 'microsoft.authorization/elevateaccess/action',
+                          'microsoft.storage/storageaccounts/listkeys/action', 'microsoft.keyvault/vaults/accesspolicies/write',
+                          'microsoft.authorization/roledefinitions/write');
+  SELECT source, record_key, ts, entity, seen FROM first_seen('fr44', 7)

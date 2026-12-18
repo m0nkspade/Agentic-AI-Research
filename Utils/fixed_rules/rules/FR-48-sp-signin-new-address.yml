@@ -1,0 +1,21 @@
+id: FR-48
+title: Service principal signs in from an address it has not used before
+status: frozen
+date: 2026-12-18
+references: [msft-learn-compromised-app-playbook, fbi-2026-psa-ai-automation, gtig-mandiant-2026-artex-and-friends]
+attack: [T1078.004, T1550.001]
+log_sources: [entra-signIns]
+level: medium
+logic: |
+  A successful service-principal sign-in from an IP address that service principal has not
+  signed in from in the previous 7 days. The guidance: application credentials are replayed
+  from the intruder's infrastructure, so new source addresses for workload identities are the
+  signal.
+falsepositives: |
+  Workloads moving between cloud regions or behind new NAT addresses.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr48 AS
+  SELECT source, record_key, ts, coalesce(account, account_id, '-') AS entity,
+         coalesce(account_id, account, '-') || '|' || coalesce(src_ip, '-') AS key FROM "entra-signIns"
+  WHERE action = 'signIn:servicePrincipal' AND outcome = 'success';
+  SELECT source, record_key, ts, entity, seen FROM first_seen('fr48', 7)

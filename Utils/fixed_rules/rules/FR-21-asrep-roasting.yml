@@ -1,0 +1,17 @@
+id: FR-21
+title: TGT requested without Kerberos pre-authentication (AS-REP roasting)
+status: frozen
+date: 2026-12-18
+references: [asd-2024-ad-compromises]
+attack: [T1558.004]
+log_sources: [SecurityEvent]
+level: medium
+logic: |
+  Event 4768 with pre-authentication type 0: the account does not require pre-authentication
+  and anyone can request crackable material for it. The joint AD guidance's AS-REP roasting
+  analytic.
+falsepositives: |
+  Accounts deliberately configured without pre-authentication for old clients.
+query: |
+  SELECT source, record_key, ts, coalesce(account, '-') AS entity FROM "SecurityEvent"
+  WHERE action = '4768' AND ed(raw, 'PreAuthType') = '0' AND coalesce(ed(raw, 'Status'), '0x0') = '0x0'

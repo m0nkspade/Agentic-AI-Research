@@ -1,0 +1,17 @@
+id: FR-26
+title: Commands run through a remote PowerShell (WinRM) session
+status: frozen
+date: 2026-12-18
+references: [jpcert-2017-lateral, sigmahq-rules-pinned, elastic-detection-rules-pinned]
+attack: [T1021.006, T1059.001]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent]
+level: medium
+logic: |
+  A process started by wsmprovhost.exe, the WinRM plug-in host that runs every remote
+  PowerShell session's commands on the target. The guidance's main host-side marker of WinRM
+  lateral movement.
+falsepositives: |
+  Remote administration and configuration management over WinRM.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM proc
+  WHERE parent_process = 'wsmprovhost.exe' AND coalesce(process, '') NOT IN ('conhost.exe', 'wsmprovhost.exe')

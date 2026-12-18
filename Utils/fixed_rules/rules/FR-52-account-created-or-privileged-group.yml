@@ -1,0 +1,26 @@
+id: FR-52
+title: Account created, or member added to a privileged group
+status: frozen
+date: 2026-12-18
+references: [fbi-2026-psa-ai-automation, msft-learn-entra-secops-privileged, gtig-mandiant-2026-artex-and-friends]
+attack: [T1136, T1098]
+log_sources: [SecurityEvent, DeviceProcessEvents, triage-sysmon, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: medium
+logic: |
+  Security events 4720 (account created) and 4728/4732/4756 (member added to a security group)
+  where the group is Administrators, Domain/Enterprise/Schema Admins, Account/Backup/Server
+  Operators, Remote Desktop or Remote Management Users, DnsAdmins or Group Policy Creator
+  Owners; or net user /add, net localgroup administrators /add, New-LocalUser, Add-ADGroupMember,
+  useradd/adduser, usermod -aG sudo/wheel.
+falsepositives: |
+  Joiner processes and admin onboarding.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM "SecurityEvent" WHERE action = '4720'
+  UNION ALL
+  SELECT source, record_key, ts, host FROM "SecurityEvent"
+  WHERE action IN ('4728', '4732', '4756')
+    AND regexp_matches(lower(coalesce(js(raw, '$.TargetUserName'), ed(raw, 'TargetUserName'), '')),
+         '^(administrators|domain admins|enterprise admins|schema admins|account operators|backup operators|server operators|remote desktop users|remote management users|dnsadmins|group policy creator owners|enterprise key admins|key admins)$')
+  UNION ALL
+  SELECT source, record_key, ts, host FROM cmdtext
+  WHERE regexp_matches(lt, '\bnet1?(\.exe)?\s+(user|localgroup|group)\s.*\s/add\b|new-localuser|add-localgroupmember|add-adgroupmember|new-aduser|\buseradd\s|\badduser\s|usermod\s+-a?g\s*(sudo|wheel|admin)')

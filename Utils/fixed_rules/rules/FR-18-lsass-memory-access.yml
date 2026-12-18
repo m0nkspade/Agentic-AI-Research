@@ -1,0 +1,20 @@
+id: FR-18
+title: LSASS opened with memory-read access by a non-system process
+status: frozen
+date: 2026-12-18
+references: [msft-2022-lsass-dumping, elastic-detection-rules-pinned]
+attack: [T1003.001]
+log_sources: [triage-sysmon]
+level: high
+logic: |
+  Sysmon event 10 with lsass.exe as target and a GrantedAccess that includes PROCESS_VM_READ
+  (0x10), from a process outside the Windows and Defender components that normally do this
+  (csrss, wininit, services, svchost, MsMpEng, MsSense, WmiPrvSE ...). The Microsoft guidance's
+  telemetry for LSASS dumping.
+falsepositives: |
+  Third-party security and backup agents.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM "triage-sysmon"
+  WHERE action = 'ProcessAccess' AND regexp_matches(lower(target), '\\lsass\.exe$')
+    AND (try_cast(status AS BIGINT) & 16) = 16
+    AND NOT regexp_matches(coalesce(process, ''), '^(csrss|wininit|services|svchost|lsm|lsass|msmpeng|mssense|senseir|sensendr|sensecncproxy|mpdefendercoreservice|wmiprvse|taskmgr|mrt|smartscreen|vmtoolsd|windowsazureguestagent|waappagent|netstat)\.exe$')

@@ -1,0 +1,16 @@
+id: FR-38
+title: Archive created with a command-line tool (staging for exfiltration)
+status: frozen
+date: 2026-12-18
+references: [cisa-2022-aa22-277a, sigmahq-rules-pinned]
+attack: [T1560.001, T1074.001]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: low
+logic: |
+  7-Zip / RAR "a", Compress-Archive, System.IO.Compression / ZipFile, zip -r, tar -c with a
+  file, makecab, or Python zipfile/shutil.make_archive in a command line or script.
+falsepositives: |
+  Backups and log shipping.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM cmdtext
+  WHERE regexp_matches(lt, '\b7z[ar]?(\.exe)?\s+a\b|\brar(\.exe)?\s+a\b|compress-archive|system\.io\.compression|\[io\.compression|zipfile\]::createfromdirectory|\bzip\s+(-[a-z0-9]+\s+)*-r|\btar\s+(-?[a-z]*c[a-z]*f|--create)|\bmakecab(\.exe)?\s|zipfile\.zipfile\(.*[''"]w|shutil\.make_archive|tarfile\.open\(.*[''"]w')

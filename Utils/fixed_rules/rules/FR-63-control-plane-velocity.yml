@@ -1,0 +1,24 @@
+id: FR-63
+title: Burst of Azure control-plane operations or deployment-validation dry runs by one caller
+status: frozen
+date: 2026-12-18
+references: [gtig-mandiant-2026-artex-and-friends, fbi-2026-flash-artex, fbi-2026-psa-ai-automation, vectra-2026-artex-machine-pace]
+attack: [T1526, T1580, T1069.003]
+log_sources: [activity-log]
+level: medium
+logic: |
+  GTIG/Mandiant's "control-plane velocity": 25 or more activity-log records from one caller
+  within 30 seconds (they and Vectra cite 27 permission-probing events in 23 seconds), or 5 or
+  more ARM deployments/validate operations from one caller within 60 seconds (the 8-second
+  validation dry-run sweep across 11 resource types that GTIG, Mandiant and the FBI describe).
+falsepositives: |
+  Infrastructure-as-code deployments; policy evaluation bursts.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr63a AS
+  SELECT source, record_key, ts, coalesce(account, src_ip, '-') AS entity, record_key AS val FROM "activity-log"
+  WHERE account IS NOT NULL AND NOT regexp_matches(lower(coalesce(action, '')), '^microsoft\.(authorization/policies|resourcehealth|advisor|security/)');
+  CREATE OR REPLACE TEMP VIEW fr63b AS
+  SELECT source, record_key, ts, coalesce(account, src_ip, '-') AS entity, record_key AS val FROM "activity-log"
+  WHERE lower(action) = 'microsoft.resources/deployments/validate/action';
+  SELECT source, record_key, ts, entity, seen FROM burst('fr63a', 25, 30)
+  UNION ALL SELECT source, record_key, ts, entity, seen FROM burst('fr63b', 5, 60)

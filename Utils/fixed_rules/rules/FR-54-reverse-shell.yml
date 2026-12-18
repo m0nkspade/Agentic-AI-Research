@@ -1,0 +1,17 @@
+id: FR-54
+title: Reverse or bind shell command pattern
+status: frozen
+date: 2026-12-18
+references: [msft-2026-storm-3358-artex, unit42-2020-pgminer]
+attack: [T1059.004, T1059.006, T1095]
+log_sources: [DeviceProcessEvents, triage-sysmon, SecurityEvent, Syslog, triage-powershell, PSTranscript_CL, triage-windows-powershell]
+level: high
+logic: |
+  bash -i redirected to /dev/tcp, nc/ncat -e or -c with a shell, socat exec:, mkfifo piped
+  through nc, Python or Perl one-liners that connect a socket and spawn a shell or pty, and the
+  PowerShell TCPClient reverse-shell idiom.
+falsepositives: |
+  None expected on servers.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM cmdtext
+  WHERE regexp_matches(lt, '(ba)?sh\s+-i\s*[>&0-9]*\s*/dev/(tcp|udp)/|>&\s*/dev/tcp/|\bnc(at)?(\.exe)?\s[^|;]*\s-(e|c)\s*\S*(sh|cmd)|socat\s[^|;]*exec:|mkfifo\s[^|;]*\|\s*nc\b|python[0-9.]*\s+-c\s.*socket.*(subprocess|pty\.spawn|os\.dup2)|perl\s+-e\s.*socket.*exec|pty\.spawn\(|system\.net\.sockets\.tcpclient\(.*getstream')

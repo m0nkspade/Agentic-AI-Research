@@ -1,0 +1,31 @@
+id: FR-55
+title: Server-side script files written by a web-server or database process
+status: frozen
+date: 2026-12-18
+references: [msft-2026-artex-defenders, msft-2021-webshell-rise, gtig-mandiant-2026-artex-and-friends]
+attack: [T1505.003, T1190]
+log_sources: [DeviceFileEvents, triage-sysmon]
+level: high
+logic: |
+  Microsoft's ARTEX web-shell analytic: files with a server-side script extension (.php .phtml
+  .jsp .jspx .asp .aspx .ashx .asmx) written by a database server (mysqld, mariadbd, postgres,
+  sqlservr: any write), or 3 or more such files written by a web server or runtime on one host
+  within 10 minutes. GTIG/Mandiant describe ARTEX planting shells through database features and
+  several short-lived shells with incrementing names.
+falsepositives: |
+  Content-management systems that write PHP caches; deployments run by the web server account.
+query: |
+  CREATE OR REPLACE TEMP VIEW fr55 AS
+  SELECT source, record_key, ts, host, lower(coalesce(process, '')) AS p, lower(target) AS f FROM "DeviceFileEvents"
+  WHERE action IN ('FileCreated', 'FileModified', 'FileRenamed')
+    AND regexp_matches(lower(coalesce(target, '')), '\.(php[0-9]?|phtml|jsp|jspx|asp|aspx|ashx|asmx)$')
+  UNION ALL
+  SELECT source, record_key, ts, host, lower(coalesce(process, '')), lower(target) FROM "triage-sysmon"
+  WHERE action = 'FileCreate' AND regexp_matches(lower(coalesce(target, '')), '\.(php[0-9]?|phtml|jsp|jspx|asp|aspx|ashx|asmx)$');
+  CREATE OR REPLACE TEMP VIEW fr55w AS
+  SELECT source, record_key, ts, host || ':' || p AS entity, f AS val FROM fr55
+  WHERE regexp_matches(p, '^(w3wp\.exe|httpd(\.exe)?|apache2|nginx(\.exe)?|lighttpd|caddy|php.*|tomcat.*|java(\.exe)?|node(\.exe)?)$');
+  SELECT source, record_key, ts, host AS entity, NULL AS seen FROM fr55
+  WHERE regexp_matches(p, '^(mysqld|mariadbd|postgres|postmaster|sqlservr)(\.exe)?$')
+  UNION ALL
+  SELECT source, record_key, ts, entity, seen FROM burst('fr55w', 3, 600)

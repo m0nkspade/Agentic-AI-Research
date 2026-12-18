@@ -1,0 +1,23 @@
+id: FR-25
+title: Service installed that runs a command interpreter or a binary from an admin share or temp path
+status: frozen
+date: 2026-12-18
+references: [jpcert-2017-lateral, elastic-detection-rules-pinned, cisa-2023-aa23-144a-volt-typhoon]
+attack: [T1569.002, T1543.003, T1021.002]
+log_sources: [triage-system, SecurityEvent]
+level: high
+logic: |
+  System event 7045 or Security event 4697 (service installed) whose image path is a command
+  interpreter (cmd /c, %COMSPEC%, powershell), a script host, a PsExec-family service
+  (PSEXESVC, RemCom, PAExec, csexec) or a binary in a user-writable or admin-share path: the
+  remote service creation used by PsExec, Impacket and similar tools.
+falsepositives: |
+  Software installers that register services from temp folders.
+query: |
+  SELECT source, record_key, ts, host AS entity FROM "triage-system"
+  WHERE action = '7045'
+    AND regexp_matches(lower(coalesce(cmd, '') || ' ' || coalesce(target, '')), 'cmd(\.exe)?\s+/[ck]|%comspec%|powershell|pwsh|rundll32|mshta|wscript|cscript|regsvr32|psexesvc|remcom|paexec|csexec|\\\\127\.0\.0\.1\\|\\admin\$\\|\\windows\\temp\\|\\users\\public\\|\\appdata\\|\\programdata\\[^\\]+\.exe|\.(bat|cmd|ps1|vbs)\b')
+  UNION ALL
+  SELECT source, record_key, ts, host FROM "SecurityEvent"
+  WHERE action = '4697'
+    AND regexp_matches(lower(coalesce(js(raw, '$.ServiceFileName'), ed(raw, 'ServiceFileName'), '') || ' ' || coalesce(js(raw, '$.ServiceName'), '')), 'cmd(\.exe)?\s+/[ck]|%comspec%|powershell|pwsh|rundll32|mshta|wscript|cscript|regsvr32|psexesvc|remcom|paexec|csexec|\\\\127\.0\.0\.1\\|\\admin\$\\|\\windows\\temp\\|\\users\\public\\|\\appdata\\|\\programdata\\[^\\]+\.exe|\.(bat|cmd|ps1|vbs)\b')
