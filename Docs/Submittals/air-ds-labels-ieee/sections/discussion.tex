@@ -1,0 +1,65 @@
+\section{Discussion and Limitations}\label{sec:limits}
+
+\paragraph*{One run}
+Everything here describes a single intrusion, by one agent with one model, against one
+environment whose defences were configured by its builder. The coverage numbers are a
+measurement of this run, not an estimate for agentic intrusions in general. Their value is
+as a floor and a test bed: any behavioural detector proposed for agentic attacks can now be
+scored against the same records, steps and matching rules. Repeated runs across agents,
+models and environments, paired with human and scripted runs, are the obvious next corpus.
+
+\paragraph*{One labeller}
+The labels were reviewed by one person, with AI assistance in splitting steps. Rules make the
+process auditable---every label names the rule and decision behind it---but they do not
+measure agreement. \todo{Second-labeller study: independently label a stratified sample of
+steps and records; report Cohen's $\kappa$ for actor class and step assignment.}
+
+\paragraph*{Known gaps}
+Scoring the alerts exposed one gap: ten certificate-services and Kerberos records of the ESC1
+step (\stp{056}) carry no label, because no rule reaches certificate-services events. Twelve
+alerts that score as false positives point at them. Following our freezing rule we did not
+change v0.1.0; the gap is in the adjudication log, will be fixed in the next version, and the
+baseline will be reported under both. In addition, 452 agent records are assigned to a step by
+time alone, a few Run Command transcripts on \texttt{dc01} are unlabelled, and some sources
+were not collected on some hosts (listed per step). \todo{Report v0.2 numbers.}
+
+\paragraph*{Custom rules are not a baseline}
+The range's own analytics name its planted weaknesses; their 43\% is an optimistic reference
+for a SOC that knew where the attack would go, not a property of deployable content.
+
+\paragraph*{Ethics and licence}
+The source is synthetic: every person and organisation in it is fictional, and it was
+generated in an isolated range. We release no source records, only keys into them, under the
+source's CC~BY-NC~4.0 licence. Credential values from the agent's commands are excluded and an
+export check enforces it. The labels describe attacker behaviour already public in the source
+and in threat reports; they add a map of what defenders missed, which we consider of greater
+use to defenders.
+
+\paragraph*{Concurrent labels}
+The source's author plans a labelled timeline for v1.2.0. Ours is an independent second
+labelling; when both exist, agreement between them is itself a useful measurement.
+
+\paragraph*{What the labels enable}
+Beyond the stock-alert floor, the labels support studies that were not possible on the
+unlabelled source: scoring behavioural detectors at record and step level; measuring
+candidate agent signals such as inter-command timing, error-and-retry loops (\num{5553}
+attempt groups) and enumeration breadth; separating an attacking agent from the lab
+operators and the environment's own automation, which share hosts and tools with it; and
+ablating log sources---dropping a source and re-scoring---to ask which telemetry a SOC needs
+to see an agentic intrusion at all. The per-step sources and the crosswalk make that last
+question a direct computation.
+
+\section{Availability}\label{sec:availability}
+\paragraph*{Labels and code}
+The label files, their dataset card and a datasheet (Appendix~\ref{app:datasheet}) are
+public on Hugging Face under CC~BY-NC~4.0, the source's licence; the labelling tool and the
+alert-baseline script, with per-alert, per-match and per-step results, are open source at
+\todo{public URLs: Hugging Face labels repository and code repository; archive both with a
+DOI (e.g.\ Zenodo) and pledge the ``Artifacts Available'' badge}. Every label is a key into
+the source, so results are reproducible from the released files and the source alone.
+
+\paragraph*{Source data}
+The source is public but gated: access is granted through Hugging Face's request form,
+without contacting the author~\cite{cruz2026airds}. \todo{Confirm the gate is
+self-service (automatic approval) before submission; if it is not, say how reviewers get
+access.}

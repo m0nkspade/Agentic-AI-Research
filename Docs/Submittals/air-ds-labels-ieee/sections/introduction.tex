@@ -1,0 +1,44 @@
+\section{Introduction}\label{sec:intro}
+
+In 2026, intrusions run by LLM agents moved from demonstration into the threat-intelligence
+record. \artex{}, an open-source agentic penetration-testing framework released in July
+2026~\cite{artex2026repo,roh2026gingerbread}, was first reported in a live campaign on 7
+October~\cite{crowdstrike2026korea}. Within five weeks it was the subject of a government
+alert~\cite{fbi2026artex,bellekens2026age}, and of joint guidance on agentic offensive
+frameworks from CISA, the UK NCSC and the Canadian Cyber Centre by the end of
+November~\cite{cisa2026aof,ncsc2026agentic,cccs2026agentic}. Vendor write-ups converge on one
+piece of advice: agentic intrusions should be detected by behaviour, not by
+signatures~\cite{microsoft2026defenders,unit42_2026trends,gtig2026artex}. None of them reports
+a detection rate or a false-positive rate, and a recent timeline of 51 public reports finds
+that the measurements needed to check such claims are largely absent~\cite{bellekens2026age}.
+
+The reason is data. Classic intrusion corpora (DARPA OpTC, LANL, AIT, CSE-CIC-IDS2018,
+BOTSv3) contain only human or scripted attackers. Agent benchmarks such as
+CVE-Bench~\cite{zhu2025cvebench}, Cybench~\cite{zhang2025cybench} and
+AutoPenBench~\cite{gioacchini2024autopenbench} measure whether an agent can attack, not whether
+a defender can see it. Agent-traffic and honeypot datasets record agents against toy targets
+or decoys. As of December 2026 there is exactly one public dataset of a real \artex{}
+intrusion into an enterprise-like environment, \airds{}~\cite{cruz2026airds}: a single run of
+the agent against a 15-VM Azure fintech, with full host, identity, cloud and network
+telemetry. Version~1.0.0 ships without labels, so it cannot yet score a detector.
+
+We close that gap for this run and use it to answer a first, concrete question: \emph{how much
+of an agentic intrusion did the alerts already deployed in the environment catch?}
+
+\paragraph*{Contributions}
+\begin{itemize}
+  \item \textbf{Record-level labels} for \airds{}: \num{144346} records across 19 log sources
+  classed as agent, lab operator, benign automation or unknown; the agent's \num{107414}
+  records are grouped into 135 time-ordered steps mapped to 79 ATT\&CK techniques, with
+  artefact and indicator registers and a cross-source crosswalk (\S\ref{sec:labels}).
+  \item \textbf{A reproducible labelling method}: tiered seed, pivot and closing rules that
+  propose labels in batches, human review of every batch, and eight automated consistency
+  checks. Alert streams are quarantined from labelling, and the labels were frozen before any
+  detector output was examined (\S\ref{sec:method}).
+  \item \textbf{A stock-alert baseline}: every alert stream in the dataset scored against the
+  labels with a tiered record-matching method. Stock vendor alerts reached 36\% of steps;
+  discovery, the agent's most frequent tactic, was largely invisible
+  (\S\ref{sec:baseline}).
+  \item \textbf{Release} of the labels, tooling and baseline under the source's licence
+  (\S\ref{sec:availability}).
+\end{itemize}
