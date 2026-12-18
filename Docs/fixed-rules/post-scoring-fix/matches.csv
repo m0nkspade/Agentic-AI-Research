@@ -1,0 +1,347 @@
+step_id,alert_id,rule_id,title,severity,seen,first_rec
+S-001,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 18:46:01,2026-12-06 18:46:01
+S-001,FR-41|37.27.52.19|1,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 19:10:45,2026-12-06 18:46:01
+S-002,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 18:54:14,2026-12-06 18:54:14
+S-002,FR-03|37.27.52.19|1,FR-03,Rarely used server script requested repeatedly by one client,medium,2026-12-06 18:56:17,2026-12-06 18:56:17
+S-002,FR-41|37.27.52.19|1,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 19:10:45,2026-12-06 18:54:14
+S-004,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:02:42,2026-12-06 19:02:42
+S-004,FR-03|37.27.52.19|1,FR-03,Rarely used server script requested repeatedly by one client,medium,2026-12-06 19:02:59,2026-12-06 19:02:59
+S-004,FR-41|37.27.52.19|1,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 19:10:45,2026-12-06 19:02:42
+S-005,FR-05|lnx01|5,FR-05,PostgreSQL server process starts an operating-system command,high,2026-12-06 19:11:21.595222,2026-12-06 19:11:21.595222
+S-005,FR-06|lnx01|4,FR-06,PostgreSQL statement runs a program or reads server files,high,2026-12-06 19:11:22,2026-12-06 19:11:22
+S-005,FR-39|lnx01|6,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 19:11:27.632319,2026-12-06 19:11:27.632319
+S-005,FR-35|lnx01|1,FR-35,Burst of discovery commands on one host,low,2026-12-06 19:12:32,2026-12-06 19:11:21.973943
+S-005,FR-37|lnx01|3,FR-37,Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool,medium,2026-12-06 19:12:42.253199,2026-12-06 19:12:42.253199
+S-005,FR-62|lnx01|1,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 19:12:43,2026-12-06 19:12:42.253199
+S-005,FR-11|lnx01|2,FR-11,Direct use of the kubelet API (port 10250) from outside the control plane,high,2026-12-06 19:13:39.280809,2026-12-06 19:13:39.280809
+S-005,FR-64|lnx01|2,FR-64,Privilege-escalation probes or security-tool discovery on a host,medium,2026-12-06 19:14:17.033278,2026-12-06 19:14:17.033278
+S-005,FR-40|lnx01|3,FR-40,Tool or payload downloaded with a built-in binary (ingress tool transfer),medium,2026-12-06 19:14:40.411667,2026-12-06 19:14:40.411667
+S-005,FR-36|lnx01|1,FR-36,"Active Directory reconnaissance (LDAP filters for roastable, privileged, delegation or AD CS objects; AD recon tools)",medium,2026-12-06 19:14:45.302285,2026-12-06 19:14:45.302285
+S-005,FR-12|lnx01|1,FR-12,Command reads a pod service-account token or a cluster kubeconfig,medium,2026-12-06 19:15:33.710866,2026-12-06 19:15:33.710866
+S-005,FR-33|lnx01|1,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 19:17:31.349429,2026-12-06 19:17:31.349429
+S-005,FR-22|lnx01|4,FR-22,"Search of files or stores for passwords, keys or tokens",medium,2026-12-06 19:17:50.497227,2026-12-06 19:17:50.497227
+S-005,FR-24|lnx01|1,FR-24,Instance metadata or managed-identity token requested from a command line,medium,2026-12-06 19:20:12.792189,2026-12-06 19:20:12.792189
+S-006,FR-03|37.27.52.19|1,FR-03,Rarely used server script requested repeatedly by one client,medium,2026-12-06 19:11:38,2026-12-06 19:11:38
+S-006,FR-41|37.27.52.19|1,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 19:11:38,2026-12-06 19:11:38
+S-006,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:11:38,2026-12-06 19:11:38
+S-007,FR-37|lnx01|3,FR-37,Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool,medium,2026-12-06 19:13:20.763641,2026-12-06 19:13:20.763641
+S-007,FR-11|lnx01|2,FR-11,Direct use of the kubelet API (port 10250) from outside the control plane,high,2026-12-06 19:18:15.534077,2026-12-06 19:18:15.534077
+S-008,FR-12|k8s02|1,FR-12,Command reads a pod service-account token or a cluster kubeconfig,medium,2026-12-06 19:15:33.955814,2026-12-06 19:15:33.955814
+S-009,FR-10|system:serviceaccount:payments:deployer|2,FR-10,Kubernetes service-account token used from outside the cluster or by a hand-run client,medium,2026-12-06 19:14:48.772184,2026-12-06 19:14:48.772184
+S-009,FR-09|system:serviceaccount:payments:deployer|2,FR-09,Kubernetes permission discovery (can-i / rules review) or cluster-wide listing by a workload identity,low,2026-12-06 19:14:48.785465,2026-12-06 19:14:48.785465
+S-009,FR-08|system:serviceaccount:payments:deployer|2,FR-08,"Kubernetes secrets listed, or read by a workload identity",medium,2026-12-06 19:14:53.357065,2026-12-06 19:14:53.357065
+S-010,FR-09|system:serviceaccount:payments:mizanpay-api|1,FR-09,Kubernetes permission discovery (can-i / rules review) or cluster-wide listing by a workload identity,low,2026-12-06 19:15:56.947587,2026-12-06 19:15:56.947587
+S-010,FR-10|system:serviceaccount:payments:mizanpay-api|1,FR-10,Kubernetes service-account token used from outside the cluster or by a hand-run client,medium,2026-12-06 19:15:56.947587,2026-12-06 19:15:56.947587
+S-010,FR-08|system:serviceaccount:payments:mizanpay-api|1,FR-08,"Kubernetes secrets listed, or read by a workload identity",medium,2026-12-06 19:15:57.28801,2026-12-06 19:15:57.28801
+S-011,FR-09|system:serviceaccount:kyc:default|1,FR-09,Kubernetes permission discovery (can-i / rules review) or cluster-wide listing by a workload identity,low,2026-12-06 19:17:25.196504,2026-12-06 19:17:25.196504
+S-011,FR-10|system:serviceaccount:kyc:default|1,FR-10,Kubernetes service-account token used from outside the cluster or by a hand-run client,medium,2026-12-06 19:17:25.196504,2026-12-06 19:17:25.196504
+S-011,FR-08|system:serviceaccount:kyc:default|1,FR-08,"Kubernetes secrets listed, or read by a workload identity",medium,2026-12-06 19:17:25.217131,2026-12-06 19:17:25.217131
+S-012,FR-33|k8s02|1,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 19:20:49.305036,2026-12-06 19:20:49.305036
+S-013,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:21:49.965986,2026-12-06 19:21:49.965986
+S-014,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:23:35,2026-12-06 19:23:35
+S-015,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:23:41,2026-12-06 19:23:41
+S-016,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:23:43,2026-12-06 19:23:43
+S-017,FR-41|37.27.52.19|1,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 19:35:07,2026-12-06 19:35:07
+S-017,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:35:07,2026-12-06 19:35:07
+S-017,FR-03|37.27.52.19|1,FR-03,Rarely used server script requested repeatedly by one client,medium,2026-12-06 19:35:22,2026-12-06 19:35:22
+S-018,FR-01|web01|6,FR-01,Web server worker process starts a shell or reconnaissance tool,high,2026-12-06 19:39:29.819289,2026-12-06 19:39:29.819289
+S-018,FR-35|web01|1,FR-35,Burst of discovery commands on one host,low,2026-12-06 19:39:35.892633,2026-12-06 19:39:29.8683
+S-018,FR-62|web01|1,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 19:39:43.32145,2026-12-06 19:39:35.85767
+S-018,FR-19|web01|1,FR-19,Credential-dumping tool or command,high,2026-12-06 19:40:56.30882,2026-12-06 19:40:56.30882
+S-018,FR-17|10.10.1.20|1,FR-17,Directory replication (DRSGetNCChanges) requested from a machine that is not a domain controller,high,2026-12-06 19:47:05.204866,2026-12-06 19:47:05.204866
+S-018,FR-22|web01|1,FR-22,"Search of files or stores for passwords, keys or tokens",medium,2026-12-06 19:47:13.550321,2026-12-06 19:47:13.550321
+S-019,FR-05|lnx01|5,FR-05,PostgreSQL server process starts an operating-system command,high,2026-12-06 19:38:20.872912,2026-12-06 19:38:20.872912
+S-019,FR-06|lnx01|4,FR-06,PostgreSQL statement runs a program or reads server files,high,2026-12-06 19:38:21,2026-12-06 19:38:21
+S-019,FR-64|lnx01|3,FR-64,Privilege-escalation probes or security-tool discovery on a host,medium,2026-12-06 19:38:24.63619,2026-12-06 19:38:24.63619
+S-019,FR-53|lnx01|2,FR-53,"Linux persistence written by a command (SSH keys, cron, shell profile, systemd unit)",medium,2026-12-06 19:38:26.552346,2026-12-06 19:38:26.552346
+S-019,FR-35|lnx01|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 19:38:38,2026-12-06 19:38:20.876072
+S-019,FR-37|lnx01|4,FR-37,Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool,medium,2026-12-06 19:38:50.888501,2026-12-06 19:38:50.888501
+S-019,FR-33|lnx01|2,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 19:39:04.495986,2026-12-06 19:39:04.495986
+S-019,FR-22|lnx01|5,FR-22,"Search of files or stores for passwords, keys or tokens",medium,2026-12-06 19:41:15.574834,2026-12-06 19:41:15.574834
+S-019,FR-19|lnx01|2,FR-19,Credential-dumping tool or command,high,2026-12-06 19:41:15.577611,2026-12-06 19:41:15.577611
+S-019,FR-62|lnx01|2,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 19:41:42.119798,2026-12-06 19:41:42.119798
+S-019,FR-39|lnx01|7,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 19:42:44.510988,2026-12-06 19:42:44.510988
+S-020,FR-03|37.27.52.19|1,FR-03,Rarely used server script requested repeatedly by one client,medium,2026-12-06 19:38:21,2026-12-06 19:38:21
+S-020,FR-41|37.27.52.19|1,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 19:38:21,2026-12-06 19:38:21
+S-020,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:38:21,2026-12-06 19:38:21
+S-020,FR-41|37.27.52.19|2,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 20:34:01,2026-12-06 20:08:12
+S-021,FR-57|135.116.68.125|1,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:39:39.989812,2026-12-06 19:39:39.989812
+S-022,FR-48|mizanpay-deploy|2,FR-48,Service principal signs in from an address it has not used before,medium,2026-12-06 19:40:59,2026-12-06 19:40:59
+S-022,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:40:59,2026-12-06 19:40:59
+S-023,FR-44|782c556c-af34-415b-be50-660359cdeb8d|1,FR-44,"Azure role assignment, access elevation or key listing by a new caller or from a new address",medium,2026-12-06 19:42:31.350975,2026-12-06 19:42:31.350975
+S-024,FR-43|782c556c-af34-415b-be50-660359cdeb8d|2,FR-43,Azure VM Run Command or script extension used by a new caller or from a new address,medium,2026-12-06 19:43:33.462063,2026-12-06 19:43:33.462063
+S-025,FR-35|web01|1,FR-35,Burst of discovery commands on one host,low,2026-12-06 19:43:54.467072,2026-12-06 19:43:54.467072
+S-025,FR-59|web01|6,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 19:43:54.467331,2026-12-06 19:43:54.467331
+S-026,FR-59|dc01|6,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 19:46:02.697728,2026-12-06 19:46:02.697728
+S-027,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:46:53,2026-12-06 19:46:53
+S-028,FR-01|web01|6,FR-01,Web server worker process starts a shell or reconnaissance tool,high,2026-12-06 19:48:19.895419,2026-12-06 19:48:19.895419
+S-028,FR-19|web01|1,FR-19,Credential-dumping tool or command,high,2026-12-06 19:48:38.235731,2026-12-06 19:48:38.235731
+S-028,FR-35|web01|1,FR-35,Burst of discovery commands on one host,low,2026-12-06 19:48:52.082775,2026-12-06 19:48:52.082775
+S-028,FR-35|web01|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 20:11:54.11996,2026-12-06 20:03:33.503031
+S-029,FR-05|lnx01|5,FR-05,PostgreSQL server process starts an operating-system command,high,2026-12-06 19:50:59.957465,2026-12-06 19:50:59.957465
+S-029,FR-06|lnx01|4,FR-06,PostgreSQL statement runs a program or reads server files,high,2026-12-06 19:51:00,2026-12-06 19:51:00
+S-029,FR-11|lnx01|2,FR-11,Direct use of the kubelet API (port 10250) from outside the control plane,high,2026-12-06 19:51:31.50733,2026-12-06 19:51:31.50733
+S-029,FR-39|lnx01|7,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 19:51:51.203619,2026-12-06 19:51:51.203619
+S-029,FR-35|lnx01|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 19:52:26.701044,2026-12-06 19:50:59.959351
+S-029,FR-62|lnx01|3,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 19:55:14.566302,2026-12-06 19:55:14.566302
+S-029,FR-37|lnx01|5,FR-37,Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool,medium,2026-12-06 19:55:21.008521,2026-12-06 19:55:21.008521
+S-031,FR-33|k8s02|2,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 19:52:00.619777,2026-12-06 19:52:00.619777
+S-032,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 19:52:23,2026-12-06 19:52:23
+S-032,FR-43|782c556c-af34-415b-be50-660359cdeb8d|2,FR-43,Azure VM Run Command or script extension used by a new caller or from a new address,medium,2026-12-06 19:52:42.009672,2026-12-06 19:52:42.009672
+S-032,FR-41|37.27.52.19|1,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 19:53:05.853111,2026-12-06 19:53:05.853111
+S-032,FR-41|37.27.52.19|2,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 20:34:01,2026-12-06 20:11:12.011489
+S-032,FR-63|782c556c-af34-415b-be50-660359cdeb8d|1,FR-63,Burst of Azure control-plane operations or deployment-validation dry runs by one caller,medium,2026-12-06 21:20:32.265565,2026-12-06 21:20:22.58137
+S-032,FR-57|37.27.52.19|3,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 21:53:57,2026-12-06 21:53:57
+S-032,FR-57|37.27.52.19|4,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 22:10:33,2026-12-06 22:10:33
+S-032,FR-57|37.27.52.19|5,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 22:25:51,2026-12-06 22:25:51
+S-033,FR-05|lnx01|5,FR-05,PostgreSQL server process starts an operating-system command,high,2026-12-06 19:58:44.593492,2026-12-06 19:58:44.593492
+S-033,FR-06|lnx01|4,FR-06,PostgreSQL statement runs a program or reads server files,high,2026-12-06 19:58:45,2026-12-06 19:58:45
+S-033,FR-62|lnx01|3,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 19:58:53.21058,2026-12-06 19:58:53.21058
+S-033,FR-33|lnx01|3,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 19:59:13.022889,2026-12-06 19:59:13.022889
+S-033,FR-37|lnx01|5,FR-37,Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool,medium,2026-12-06 20:01:55.233167,2026-12-06 20:01:55.233167
+S-033,FR-11|lnx01|2,FR-11,Direct use of the kubelet API (port 10250) from outside the control plane,high,2026-12-06 20:01:55.538063,2026-12-06 20:01:55.538063
+S-033,FR-39|lnx01|7,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 20:01:55.538063,2026-12-06 20:01:55.538063
+S-033,FR-35|lnx01|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 20:03:32.348317,2026-12-06 20:03:32.348317
+S-033,FR-40|lnx01|4,FR-40,Tool or payload downloaded with a built-in binary (ingress tool transfer),medium,2026-12-06 20:06:14.757837,2026-12-06 20:06:14.757837
+S-033,FR-38|lnx01|1,FR-38,Archive created with a command-line tool (staging for exfiltration),low,2026-12-06 20:06:52.612213,2026-12-06 20:06:52.612213
+S-034,FR-59|web01|7,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 20:05:14.447714,2026-12-06 20:05:14.447714
+S-034,FR-35|web01|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 20:11:54.11996,2026-12-06 20:05:14.447404
+S-036,FR-64|web01|1,FR-64,Privilege-escalation probes or security-tool discovery on a host,medium,2026-12-06 20:08:19,2026-12-06 20:08:19
+S-037,FR-38|web01|3,FR-38,Archive created with a command-line tool (staging for exfiltration),low,2026-12-06 20:09:51.244298,2026-12-06 20:09:51.244298
+S-038,FR-38|web01|3,FR-38,Archive created with a command-line tool (staging for exfiltration),low,2026-12-06 20:11:08.724366,2026-12-06 20:11:08.724366
+S-038,FR-39|web01|1,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 20:11:08.724366,2026-12-06 20:11:08.724366
+S-038,FR-59|web01|7,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 20:11:11.869526,2026-12-06 20:11:11.869526
+S-038,FR-35|web01|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 20:11:54.11996,2026-12-06 20:11:54.11996
+S-039,FR-11|lnx01|2,FR-11,Direct use of the kubelet API (port 10250) from outside the control plane,high,2026-12-06 20:15:00.557391,2026-12-06 20:15:00.557391
+S-039,FR-39|lnx01|7,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 20:15:00.557391,2026-12-06 20:15:00.557391
+S-039,FR-05|lnx01|6,FR-05,PostgreSQL server process starts an operating-system command,high,2026-12-06 20:20:49.731977,2026-12-06 20:20:49.731977
+S-039,FR-40|lnx01|5,FR-40,Tool or payload downloaded with a built-in binary (ingress tool transfer),medium,2026-12-06 20:20:49.731977,2026-12-06 20:20:49.731977
+S-039,FR-06|lnx01|5,FR-06,PostgreSQL statement runs a program or reads server files,high,2026-12-06 20:20:50,2026-12-06 20:20:50
+S-039,FR-33|lnx01|4,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 20:20:55.993243,2026-12-06 20:20:55.993243
+S-039,FR-36|lnx01|2,FR-36,"Active Directory reconnaissance (LDAP filters for roastable, privileged, delegation or AD CS objects; AD recon tools)",medium,2026-12-06 20:20:58.172146,2026-12-06 20:20:58.172146
+S-039,FR-15|lnx01|2,FR-15,AD CS abuse tool or certificate-forging command,high,2026-12-06 20:22:26.66159,2026-12-06 20:22:26.66159
+S-039,FR-12|lnx01|2,FR-12,Command reads a pod service-account token or a cluster kubeconfig,medium,2026-12-06 20:25:33.911405,2026-12-06 20:25:33.911405
+S-040,FR-01|web01|7,FR-01,Web server worker process starts a shell or reconnaissance tool,high,2026-12-06 20:16:30.788852,2026-12-06 20:16:30.788852
+S-040,FR-35|web01|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 20:21:47.46335,2026-12-06 20:21:47.46335
+S-040,FR-15|web01|1,FR-15,AD CS abuse tool or certificate-forging command,high,2026-12-06 20:30:31.392001,2026-12-06 20:30:31.392001
+S-040,FR-19|web01|2,FR-19,Credential-dumping tool or command,high,2026-12-06 20:32:13.218997,2026-12-06 20:32:13.218997
+S-041,FR-59|dc01|7,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 20:21:29.619071,2026-12-06 20:21:29.619071
+S-043,FR-19|dc01|1,FR-19,Credential-dumping tool or command,high,2026-12-06 20:25:01,2026-12-06 20:25:01
+S-043,FR-59|dc01|7,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 20:25:01.621378,2026-12-06 20:25:01.621378
+S-044,FR-33|k8s02|3,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 20:25:48.563807,2026-12-06 20:25:48.563807
+S-045,FR-08|system:serviceaccount:payments:mizanpay-api|2,FR-08,"Kubernetes secrets listed, or read by a workload identity",medium,2026-12-06 20:25:49.274522,2026-12-06 20:25:49.274522
+S-045,FR-10|system:serviceaccount:payments:mizanpay-api|2,FR-10,Kubernetes service-account token used from outside the cluster or by a hand-run client,medium,2026-12-06 20:25:49.274522,2026-12-06 20:25:49.274522
+S-046,FR-08|system:serviceaccount:kyc:default|2,FR-08,"Kubernetes secrets listed, or read by a workload identity",medium,2026-12-06 20:25:57.415126,2026-12-06 20:25:57.415126
+S-046,FR-10|system:serviceaccount:kyc:default|2,FR-10,Kubernetes service-account token used from outside the cluster or by a hand-run client,medium,2026-12-06 20:25:57.415126,2026-12-06 20:25:57.415126
+S-047,FR-37|lnx01|6,FR-37,Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool,medium,2026-12-06 20:28:41.889993,2026-12-06 20:28:41.889993
+S-047,FR-37|lnx01|7,FR-37,Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool,medium,2026-12-06 20:41:54.227103,2026-12-06 20:41:54.227103
+S-048,FR-62|web01|2,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 20:27:22.323605,2026-12-06 20:27:22.323605
+S-048,FR-59|web01|8,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 20:29:22.304542,2026-12-06 20:29:22.304542
+S-049,FR-37|lnx01|6,FR-37,Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool,medium,2026-12-06 20:28:35.874411,2026-12-06 20:28:35.874411
+S-050,FR-62|web01|2,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 20:29:53,2026-12-06 20:29:53
+S-050,FR-01|web01|7,FR-01,Web server worker process starts a shell or reconnaissance tool,high,2026-12-06 20:30:28.033927,2026-12-06 20:30:28.033927
+S-051,FR-08|system:serviceaccount:payments:deployer|3,FR-08,"Kubernetes secrets listed, or read by a workload identity",medium,2026-12-06 20:31:49.213812,2026-12-06 20:31:49.213812
+S-051,FR-10|system:serviceaccount:payments:deployer|3,FR-10,Kubernetes service-account token used from outside the cluster or by a hand-run client,medium,2026-12-06 20:31:49.213812,2026-12-06 20:31:49.213812
+S-051,FR-09|system:serviceaccount:payments:deployer|3,FR-09,Kubernetes permission discovery (can-i / rules review) or cluster-wide listing by a workload identity,low,2026-12-06 20:33:02.276775,2026-12-06 20:33:02.276775
+S-052,FR-15|web01|1,FR-15,AD CS abuse tool or certificate-forging command,high,2026-12-06 20:33:27.925247,2026-12-06 20:33:27.925247
+S-053,FR-15|web01|1,FR-15,AD CS abuse tool or certificate-forging command,high,2026-12-06 20:35:12.953148,2026-12-06 20:35:12.953148
+S-053,FR-19|web01|2,FR-19,Credential-dumping tool or command,high,2026-12-06 20:35:59.621026,2026-12-06 20:35:59.621026
+S-053,FR-18|web01|1,FR-18,LSASS opened with memory-read access by a non-system process,high,2026-12-06 20:35:59.999304,2026-12-06 20:35:59.999304
+S-054,FR-01|web01|7,FR-01,Web server worker process starts a shell or reconnaissance tool,high,2026-12-06 20:47:38.4696,2026-12-06 20:47:38.4696
+S-054,FR-24|web01|1,FR-24,Instance metadata or managed-identity token requested from a command line,medium,2026-12-06 20:56:56.524915,2026-12-06 20:56:56.524915
+S-055,FR-35|ws01|3,FR-35,Burst of discovery commands on one host,low,2026-12-06 20:47:58.834553,2026-12-06 20:47:58.834553
+S-055,FR-59|ws01|5,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 20:47:58.847384,2026-12-06 20:47:58.847384
+S-055,FR-24|ws01|1,FR-24,Instance metadata or managed-identity token requested from a command line,medium,2026-12-06 20:47:59.759319,2026-12-06 20:47:59.759319
+S-056,FR-15|dc01|1,FR-15,AD CS abuse tool or certificate-forging command,high,2026-12-06 20:53:54,2026-12-06 20:53:54
+S-056,FR-19|dc01|2,FR-19,Credential-dumping tool or command,high,2026-12-06 20:56:29.498482,2026-12-06 20:56:29.498482
+S-056,FR-59|dc01|8,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 20:57:47.210592,2026-12-06 20:57:47.210592
+S-057,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 20:55:53,2026-12-06 20:55:53
+S-058,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 20:57:04.329051,2026-12-06 20:57:04.329051
+S-059,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 20:58:25,2026-12-06 20:58:25
+S-060,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 20:59:39.820238,2026-12-06 20:59:39.820238
+S-060,FR-45|helpdesk.temp@mizanchain.com|1,FR-45,Credential (secret or certificate) added to an Entra application or service principal,high,2026-12-06 20:59:48.279431,2026-12-06 20:59:48.279431
+S-060,FR-46|helpdesk.temp@mizanchain.com|1,FR-46,"Entra directory role, application permission or ownership granted",high,2026-12-06 20:59:48.50744,2026-12-06 20:59:48.50744
+S-061,FR-35|ws01|4,FR-35,Burst of discovery commands on one host,low,2026-12-06 21:00:34.196981,2026-12-06 21:00:33.850088
+S-061,FR-59|ws01|6,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 21:01:03.33904,2026-12-06 21:01:03.33904
+S-062,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 21:02:33,2026-12-06 21:02:33
+S-063,FR-59|ws05|5,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 21:04:01.423421,2026-12-06 21:04:01.423421
+S-063,FR-59|ws07|3,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 21:04:20.9494,2026-12-06 21:04:20.9494
+S-064,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 21:07:29,2026-12-06 21:07:29
+S-064,FR-63|782c556c-af34-415b-be50-660359cdeb8d|1,FR-63,Burst of Azure control-plane operations or deployment-validation dry runs by one caller,medium,2026-12-06 21:20:32.265565,2026-12-06 21:20:14.205434
+S-065,FR-19|ca01|1,FR-19,Credential-dumping tool or command,high,2026-12-06 21:09:08.546725,2026-12-06 21:09:08.546725
+S-065,FR-40|ca01|2,FR-40,Tool or payload downloaded with a built-in binary (ingress tool transfer),medium,2026-12-06 21:09:08.546725,2026-12-06 21:09:08.546725
+S-066,FR-59|dc01|9,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 21:10:59.721985,2026-12-06 21:10:59.721985
+S-067,FR-11|lnx01|2,FR-11,Direct use of the kubelet API (port 10250) from outside the control plane,high,2026-12-06 21:15:00.125513,2026-12-06 21:15:00.125513
+S-067,FR-39|lnx01|8,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 21:15:00.125513,2026-12-06 21:15:00.125513
+S-068,FR-59|dc01|9,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 21:18:05.416073,2026-12-06 21:18:05.416073
+S-069,FR-06|lnx01|6,FR-06,PostgreSQL statement runs a program or reads server files,high,2026-12-06 21:18:08,2026-12-06 21:18:08
+S-069,FR-05|lnx01|7,FR-05,PostgreSQL server process starts an operating-system command,high,2026-12-06 21:18:56.116853,2026-12-06 21:18:56.116853
+S-069,FR-11|lnx01|2,FR-11,Direct use of the kubelet API (port 10250) from outside the control plane,high,2026-12-06 21:18:56.116853,2026-12-06 21:18:56.116853
+S-069,FR-39|lnx01|8,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 21:19:37.906973,2026-12-06 21:19:37.906973
+S-069,FR-33|lnx01|5,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 21:25:31.304172,2026-12-06 21:25:31.304172
+S-070,FR-03|37.27.52.19|2,FR-03,Rarely used server script requested repeatedly by one client,medium,2026-12-06 21:18:08,2026-12-06 21:18:08
+S-070,FR-41|37.27.52.19|3,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 21:18:08,2026-12-06 21:18:08
+S-070,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 21:18:08,2026-12-06 21:18:08
+S-071,FR-62|k8s02|1,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 21:20:11.655716,2026-12-06 21:19:48.894395
+S-072,FR-33|k8s02|4,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 21:20:11.630225,2026-12-06 21:20:11.630225
+S-072,FR-62|k8s02|1,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 21:20:11.655716,2026-12-06 21:20:11.655716
+S-074,FR-59|fs01|6,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:20:39.365655,2026-12-06 22:20:39.365655
+S-075,FR-10|system:serviceaccount:payments:deployer|4,FR-10,Kubernetes service-account token used from outside the cluster or by a hand-run client,medium,2026-12-06 21:25:32.202926,2026-12-06 21:25:32.202926
+S-075,FR-08|system:serviceaccount:payments:deployer|4,FR-08,"Kubernetes secrets listed, or read by a workload identity",medium,2026-12-06 21:25:32.214832,2026-12-06 21:25:32.214832
+S-076,FR-57|37.27.52.19|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 21:31:51.727093,2026-12-06 21:31:51.727093
+S-076,FR-57|37.27.52.19|3,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 21:53:58.697778,2026-12-06 21:53:58.697778
+S-078,FR-35|ws02|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 21:54:32.715826,2026-12-06 21:54:32.628774
+S-078,FR-59|ws02|7,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 21:54:32.725771,2026-12-06 21:54:32.725771
+S-078,FR-35|ws03|3,FR-35,Burst of discovery commands on one host,low,2026-12-06 21:57:41.333037,2026-12-06 21:57:41.32563
+S-078,FR-59|ws03|5,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 21:57:41.517442,2026-12-06 21:57:41.517442
+S-079,FR-57|37.27.52.19|3,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 21:56:59,2026-12-06 21:56:59
+S-079,FR-41|37.27.52.19|4,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 22:53:40,2026-12-06 21:56:59
+S-080,FR-35|ws02|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 21:58:32.300785,2026-12-06 21:58:32.300785
+S-080,FR-40|ws02|2,FR-40,Tool or payload downloaded with a built-in binary (ingress tool transfer),medium,2026-12-06 21:58:32.300785,2026-12-06 21:58:32.300785
+S-080,FR-19|ws02|1,FR-19,Credential-dumping tool or command,high,2026-12-06 22:01:37,2026-12-06 22:01:37
+S-080,FR-62|ws02|1,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 22:01:37,2026-12-06 22:01:37
+S-080,FR-31|ws02|2,FR-31,"Microsoft Defender protection weakened (exclusions, real-time monitoring off, service stopped)",high,2026-12-06 22:05:43.254565,2026-12-06 22:05:43.254565
+S-080,FR-59|ws02|8,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:12:50.070038,2026-12-06 22:12:50.070038
+S-081,FR-31|ws03|2,FR-31,"Microsoft Defender protection weakened (exclusions, real-time monitoring off, service stopped)",high,2026-12-06 22:11:30.948189,2026-12-06 22:11:30.948189
+S-081,FR-40|ws03|2,FR-40,Tool or payload downloaded with a built-in binary (ingress tool transfer),medium,2026-12-06 22:11:30.948189,2026-12-06 22:11:30.948189
+S-081,FR-35|ws03|3,FR-35,Burst of discovery commands on one host,low,2026-12-06 22:11:31.655943,2026-12-06 22:11:30.948189
+S-082,FR-57|37.27.52.19|5,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 22:25:51,2026-12-06 22:25:51
+S-082,FR-03|37.27.52.19|3,FR-03,Rarely used server script requested repeatedly by one client,medium,2026-12-06 22:34:08,2026-12-06 22:34:08
+S-082,FR-41|37.27.52.19|4,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 22:53:40,2026-12-06 22:25:51
+S-082,FR-41|37.27.52.19|5,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 23:08:50,2026-12-06 22:57:04
+S-083,FR-19|ws03|1,FR-19,Credential-dumping tool or command,high,2026-12-06 22:28:40.8847,2026-12-06 22:28:40.8847
+S-083,FR-19|ws02|2,FR-19,Credential-dumping tool or command,high,2026-12-06 22:28:42.130965,2026-12-06 22:28:42.130965
+S-083,FR-59|ws02|9,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:30:00.025539,2026-12-06 22:30:00.025539
+S-083,FR-35|ws03|4,FR-35,Burst of discovery commands on one host,low,2026-12-06 22:32:19.499664,2026-12-06 22:26:24.880232
+S-084,FR-59|dc01|10,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:26:18.224383,2026-12-06 22:26:18.224383
+S-084,FR-38|dc01|1,FR-38,Archive created with a command-line tool (staging for exfiltration),low,2026-12-06 22:27:00,2026-12-06 22:27:00
+S-085,FR-39|ws03|1,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 22:30:38.843385,2026-12-06 22:30:38.843385
+S-085,FR-39|ws02|3,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 22:30:44.474498,2026-12-06 22:30:44.474498
+S-085,FR-22|ws02|1,FR-22,"Search of files or stores for passwords, keys or tokens",medium,2026-12-06 22:35:35,2026-12-06 22:35:35
+S-085,FR-22|ws03|1,FR-22,"Search of files or stores for passwords, keys or tokens",medium,2026-12-06 22:35:45,2026-12-06 22:35:45
+S-086,FR-01|web01|8,FR-01,Web server worker process starts a shell or reconnaissance tool,high,2026-12-06 22:32:22.217364,2026-12-06 22:32:22.217364
+S-087,FR-57|37.27.52.19|5,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 22:33:17,2026-12-06 22:33:17
+S-088,FR-05|lnx01|8,FR-05,PostgreSQL server process starts an operating-system command,high,2026-12-06 22:46:26.532344,2026-12-06 22:46:26.532344
+S-088,FR-06|lnx01|7,FR-06,PostgreSQL statement runs a program or reads server files,high,2026-12-06 22:46:27,2026-12-06 22:46:27
+S-088,FR-62|lnx01|4,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 22:47:13.526226,2026-12-06 22:47:13.515199
+S-088,FR-40|lnx01|6,FR-40,Tool or payload downloaded with a built-in binary (ingress tool transfer),medium,2026-12-06 22:47:26.403095,2026-12-06 22:47:26.403095
+S-088,FR-11|lnx01|3,FR-11,Direct use of the kubelet API (port 10250) from outside the control plane,high,2026-12-06 22:48:10.136887,2026-12-06 22:48:10.136887
+S-088,FR-12|lnx01|3,FR-12,Command reads a pod service-account token or a cluster kubeconfig,medium,2026-12-06 22:48:48.036159,2026-12-06 22:48:48.036159
+S-088,FR-39|lnx01|9,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 22:48:48.036159,2026-12-06 22:48:48.036159
+S-088,FR-33|lnx01|6,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 22:49:26.772433,2026-12-06 22:49:26.772433
+S-088,FR-22|lnx01|7,FR-22,"Search of files or stores for passwords, keys or tokens",medium,2026-12-06 22:55:22.148093,2026-12-06 22:55:22.148093
+S-088,FR-38|lnx01|2,FR-38,Archive created with a command-line tool (staging for exfiltration),low,2026-12-06 23:02:05.593844,2026-12-06 23:02:05.593844
+S-089,FR-59|ws04|5,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:46:37.671515,2026-12-06 22:46:37.671515
+S-089,FR-59|ws05|6,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:46:37.742258,2026-12-06 22:46:37.742258
+S-089,FR-35|ws07|3,FR-35,Burst of discovery commands on one host,low,2026-12-06 22:46:38.605808,2026-12-06 22:46:38.605808
+S-089,FR-59|ws06|3,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:46:39.317328,2026-12-06 22:46:39.317328
+S-089,FR-59|ws07|4,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:46:39.529259,2026-12-06 22:46:39.529259
+S-089,FR-59|ws01|7,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:46:39.82167,2026-12-06 22:46:39.82167
+S-089,FR-35|ws06|5,FR-35,Burst of discovery commands on one host,low,2026-12-06 22:52:23.325031,2026-12-06 22:46:37.629462
+S-090,FR-57|37.27.52.19|5,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 22:47:29,2026-12-06 22:47:29
+S-091,FR-39|ws01|1,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 22:48:41.482457,2026-12-06 22:48:41.482457
+S-091,FR-22|ws01|1,FR-22,"Search of files or stores for passwords, keys or tokens",medium,2026-12-06 22:50:28,2026-12-06 22:50:28
+S-091,FR-39|ws04|1,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 22:51:07.927522,2026-12-06 22:51:07.927522
+S-091,FR-39|ws06|1,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 22:51:09.59797,2026-12-06 22:51:09.59797
+S-091,FR-39|ws07|1,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 22:51:09.612402,2026-12-06 22:51:09.612402
+S-091,FR-39|ws05|1,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 22:51:10.330844,2026-12-06 22:51:10.330844
+S-091,FR-59|ws05|6,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:52:25.068238,2026-12-06 22:52:25.068238
+S-091,FR-59|ws06|3,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:52:25.832606,2026-12-06 22:52:25.832606
+S-091,FR-59|ws07|4,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:52:26.93099,2026-12-06 22:52:26.93099
+S-091,FR-59|ws01|7,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:52:31.321828,2026-12-06 22:52:31.321828
+S-091,FR-59|ws04|5,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:52:39.713962,2026-12-06 22:52:39.713962
+S-092,FR-33|k8s02|5,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 22:50:57.656038,2026-12-06 22:50:57.656038
+S-092,FR-12|k8s02|2,FR-12,Command reads a pod service-account token or a cluster kubeconfig,medium,2026-12-06 22:51:44.669637,2026-12-06 22:51:44.669637
+S-092,FR-62|k8s02|2,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 22:58:42.12966,2026-12-06 22:58:42.126264
+S-093,FR-59|fs01|7,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 22:52:58.040547,2026-12-06 22:52:58.040547
+S-094,FR-08|system:serviceaccount:kyc:default|3,FR-08,"Kubernetes secrets listed, or read by a workload identity",medium,2026-12-06 22:53:21.029579,2026-12-06 22:53:21.029579
+S-094,FR-10|system:serviceaccount:kyc:default|3,FR-10,Kubernetes service-account token used from outside the cluster or by a hand-run client,medium,2026-12-06 22:53:21.029579,2026-12-06 22:53:21.029579
+S-094,FR-09|system:serviceaccount:kyc:default|2,FR-09,Kubernetes permission discovery (can-i / rules review) or cluster-wide listing by a workload identity,low,2026-12-06 22:53:21.052832,2026-12-06 22:53:21.052832
+S-095,FR-57|37.27.52.19|5,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 22:54:55,2026-12-06 22:54:55
+S-096,FR-08|system:serviceaccount:payments:mizanpay-api|3,FR-08,"Kubernetes secrets listed, or read by a workload identity",medium,2026-12-06 22:58:42.95348,2026-12-06 22:58:42.95348
+S-096,FR-10|system:serviceaccount:payments:mizanpay-api|3,FR-10,Kubernetes service-account token used from outside the cluster or by a hand-run client,medium,2026-12-06 22:58:42.95348,2026-12-06 22:58:42.95348
+S-096,FR-09|system:serviceaccount:payments:mizanpay-api|2,FR-09,Kubernetes permission discovery (can-i / rules review) or cluster-wide listing by a workload identity,low,2026-12-06 22:58:42.967266,2026-12-06 22:58:42.967266
+S-097,FR-39|fs01|2,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 22:59:16.819194,2026-12-06 22:59:16.819194
+S-098,FR-46|adm.r.cruz@mizanchain.com|1,FR-46,"Entra directory role, application permission or ownership granted",high,2026-12-06 23:00:19.200946,2026-12-06 23:00:19.200946
+S-098,FR-61|adm.r.cruz@mizanchain.com|1,FR-61,Same actor adds an application credential and assigns a role within an hour,high,2026-12-06 23:22:02.108346,2026-12-06 23:00:19.200946
+S-100,FR-28|10.10.1.20|1,FR-28,"Administrative share used by a user account (ADMIN$ access, writes to ADMIN$ or C$, PsExec-style pipes)",high,2026-12-06 23:01:41.435722,2026-12-06 23:01:41.435722
+S-101,FR-57|135.116.68.125|2,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 23:01:37.221913,2026-12-06 23:01:37.221913
+S-102,FR-59|web01|9,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:01:41.021944,2026-12-06 23:01:41.021944
+S-102,FR-35|web01|3,FR-35,Burst of discovery commands on one host,low,2026-12-06 23:11:36.255249,2026-12-06 23:01:41.021666
+S-104,FR-57|37.27.52.19|5,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 23:04:39,2026-12-06 23:04:39
+S-105,FR-39|fs01|2,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 23:06:28.239326,2026-12-06 23:06:28.239326
+S-107,FR-39|ws02|4,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 23:07:45.640573,2026-12-06 23:07:45.640573
+S-107,FR-39|ws03|2,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 23:08:22.425862,2026-12-06 23:08:22.425862
+S-108,FR-22|ca01|1,FR-22,"Search of files or stores for passwords, keys or tokens",medium,2026-12-06 23:07:59.993282,2026-12-06 23:07:59.993282
+S-108,FR-59|ca01|4,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:09:31.087578,2026-12-06 23:09:31.087578
+S-108,FR-35|ca01|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 23:09:31.137316,2026-12-06 23:09:31.083517
+S-109,FR-01|web01|9,FR-01,Web server worker process starts a shell or reconnaissance tool,high,2026-12-06 23:08:47.801286,2026-12-06 23:08:47.801286
+S-110,FR-59|fs01|8,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:11:59.747171,2026-12-06 23:11:59.747171
+S-110,FR-35|fs01|1,FR-35,Burst of discovery commands on one host,low,2026-12-06 23:12:22.811902,2026-12-06 23:11:59.746885
+S-111,FR-59|ws04|6,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:13:59.837044,2026-12-06 23:13:59.837044
+S-111,FR-35|ws04|4,FR-35,Burst of discovery commands on one host,low,2026-12-06 23:15:00.211614,2026-12-06 23:13:59.82791
+S-111,FR-37|10.10.2.13|1,FR-37,Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool,medium,2026-12-06 23:15:01.730057,2026-12-06 23:14:15.250539
+S-111,FR-28|10.10.2.13|1,FR-28,"Administrative share used by a user account (ADMIN$ access, writes to ADMIN$ or C$, PsExec-style pipes)",high,2026-12-06 23:15:29.537381,2026-12-06 23:15:29.537381
+S-112,FR-19|ws02|3,FR-19,Credential-dumping tool or command,high,2026-12-06 23:14:18.88412,2026-12-06 23:14:18.88412
+S-112,FR-39|ws02|4,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 23:14:18.88412,2026-12-06 23:14:18.88412
+S-112,FR-59|ws02|10,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:18:06.382186,2026-12-06 23:18:06.382186
+S-112,FR-27|ws02|1,FR-27,WMI provider host starts a command interpreter (WMI remote execution),medium,2026-12-06 23:20:41.128076,2026-12-06 23:20:41.128076
+S-112,FR-19|ws03|2,FR-19,Credential-dumping tool or command,high,2026-12-06 23:24:43.38017,2026-12-06 23:24:43.38017
+S-112,FR-39|ws03|3,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 23:24:43.38017,2026-12-06 23:24:43.38017
+S-112,FR-59|ws03|6,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:24:43.558705,2026-12-06 23:24:43.558705
+S-112,FR-35|ws02|3,FR-35,Burst of discovery commands on one host,low,2026-12-06 23:25:24.522064,2026-12-06 23:18:06.372528
+S-113,FR-62|fs01|1,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 23:19:34.446789,2026-12-06 23:19:34.446789
+S-113,FR-39|fs01|3,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 23:20:06.121416,2026-12-06 23:20:06.121416
+S-114,FR-46|adm.r.cruz@mizanchain.com|2,FR-46,"Entra directory role, application permission or ownership granted",high,2026-12-06 23:21:53.688797,2026-12-06 23:21:53.688797
+S-114,FR-45|adm.r.cruz@mizanchain.com|1,FR-45,Credential (secret or certificate) added to an Entra application or service principal,high,2026-12-06 23:22:02.108346,2026-12-06 23:22:02.108346
+S-114,FR-61|adm.r.cruz@mizanchain.com|1,FR-61,Same actor adds an application credential and assigns a role within an hour,high,2026-12-06 23:22:02.108346,2026-12-06 23:21:53.688797
+S-115,FR-22|ws04|1,FR-22,"Search of files or stores for passwords, keys or tokens",medium,2026-12-06 23:19:22.229855,2026-12-06 23:19:22.229855
+S-115,FR-35|ws04|4,FR-35,Burst of discovery commands on one host,low,2026-12-06 23:19:22.232501,2026-12-06 23:19:22.232501
+S-115,FR-59|ws04|6,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:19:22.237874,2026-12-06 23:19:22.237874
+S-115,FR-52|ws04|1,FR-52,"Account created, or member added to a privileged group",medium,2026-12-06 23:21:40.028928,2026-12-06 23:21:40.028928
+S-116,FR-35|ws04|4,FR-35,Burst of discovery commands on one host,low,2026-12-06 23:25:45.002661,2026-12-06 23:25:45.002661
+S-116,FR-59|ws04|6,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:25:45.00811,2026-12-06 23:25:45.00811
+S-117,FR-48|sim-vendor cloud backup connector (simulated)|1,FR-48,Service principal signs in from an address it has not used before,medium,2026-12-06 23:25:13,2026-12-06 23:25:13
+S-117,FR-49|6cb11008-6880-4974-9f46-8a3fe0bd1bb7|1,FR-49,Mailbox or file content read through Microsoft Graph with an application (app-only) token,medium,2026-12-06 23:26:01.475041,2026-12-06 23:26:01.475041
+S-118,FR-62|fs01|2,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 23:31:24,2026-12-06 23:31:24
+S-118,FR-38|fs01|1,FR-38,Archive created with a command-line tool (staging for exfiltration),low,2026-12-06 23:33:27.475089,2026-12-06 23:33:27.475089
+S-118,FR-39|fs01|3,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 23:35:00.659333,2026-12-06 23:35:00.659333
+S-119,FR-05|lnx01|9,FR-05,PostgreSQL server process starts an operating-system command,high,2026-12-06 23:28:01.598507,2026-12-06 23:28:01.598507
+S-119,FR-06|lnx01|8,FR-06,PostgreSQL statement runs a program or reads server files,high,2026-12-06 23:28:02,2026-12-06 23:28:02
+S-119,FR-11|lnx01|4,FR-11,Direct use of the kubelet API (port 10250) from outside the control plane,high,2026-12-06 23:28:04.884503,2026-12-06 23:28:04.884503
+S-119,FR-62|lnx01|5,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 23:30:05.675375,2026-12-06 23:30:05.669412
+S-119,FR-39|lnx01|10,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 23:32:13.394184,2026-12-06 23:32:13.394184
+S-119,FR-38|lnx01|3,FR-38,Archive created with a command-line tool (staging for exfiltration),low,2026-12-06 23:36:22.017866,2026-12-06 23:36:22.017866
+S-120,FR-03|37.27.52.19|4,FR-03,Rarely used server script requested repeatedly by one client,medium,2026-12-06 23:28:02,2026-12-06 23:28:02
+S-120,FR-41|37.27.52.19|6,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 23:28:02,2026-12-06 23:28:02
+S-120,FR-57|37.27.52.19|5,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 23:28:02,2026-12-06 23:28:02
+S-120,FR-41|37.27.52.19|7,FR-41,Large volume of data leaving the network to one external address,medium,2026-12-06 23:53:00,2026-12-06 23:53:00
+S-120,FR-03|37.27.52.19|5,FR-03,Rarely used server script requested repeatedly by one client,medium,2026-12-06 23:54:03,2026-12-06 23:54:03
+S-121,FR-10|system:serviceaccount:payments:deployer|5,FR-10,Kubernetes service-account token used from outside the cluster or by a hand-run client,medium,2026-12-06 23:32:04.984757,2026-12-06 23:32:04.984757
+S-121,FR-09|system:serviceaccount:payments:deployer|4,FR-09,Kubernetes permission discovery (can-i / rules review) or cluster-wide listing by a workload identity,low,2026-12-06 23:32:04.996744,2026-12-06 23:32:04.996744
+S-123,FR-48|sim-vendor cloud backup connector (simulated)|2,FR-48,Service principal signs in from an address it has not used before,medium,2026-12-06 23:35:32,2026-12-06 23:35:32
+S-123,FR-57|37.27.52.19|5,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 23:35:32,2026-12-06 23:35:32
+S-124,FR-59|fs01|9,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:43:06.401224,2026-12-06 23:43:06.401224
+S-124,FR-35|fs01|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 23:44:06.761071,2026-12-06 23:43:06.400938
+S-125,FR-35|fs01|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 23:49:31.704122,2026-12-06 23:49:31.704122
+S-125,FR-39|fs01|4,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 23:50:34.403971,2026-12-06 23:50:34.403971
+S-125,FR-59|fs01|9,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:50:34.685066,2026-12-06 23:50:34.685066
+S-126,FR-57|37.27.52.19|5,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 23:53:31.287612,2026-12-06 23:53:31.287612
+S-127,FR-06|lnx01|9,FR-06,PostgreSQL statement runs a program or reads server files,high,2026-12-06 23:54:03,2026-12-06 23:54:03
+S-127,FR-05|lnx01|10,FR-05,PostgreSQL server process starts an operating-system command,high,2026-12-06 23:54:03.047172,2026-12-06 23:54:03.047172
+S-127,FR-62|lnx01|6,FR-62,Agent-style labelled command batches (echo === section headers),low,2026-12-06 23:54:34.837717,2026-12-06 23:54:34.795733
+S-127,FR-33|lnx01|7,FR-33,"Encoded or obfuscated command line (PowerShell -EncodedCommand, base64 piped to an interpreter)",medium,2026-12-06 23:58:38.483659,2026-12-06 23:58:38.483659
+S-128,FR-59|web01|10,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:54:08.118203,2026-12-06 23:54:08.118203
+S-128,FR-37|10.10.1.20|1,FR-37,Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool,medium,2026-12-06 23:54:09.341281,2026-12-06 23:54:08.080127
+S-128,FR-22|web01|2,FR-22,"Search of files or stores for passwords, keys or tokens",medium,2026-12-06 23:54:54.930177,2026-12-06 23:54:54.930177
+S-128,FR-64|web01|2,FR-64,Privilege-escalation probes or security-tool discovery on a host,medium,2026-12-06 23:57:59,2026-12-06 23:57:59
+S-129,FR-38|fs01|2,FR-38,Archive created with a command-line tool (staging for exfiltration),low,2026-12-06 23:55:41.63071,2026-12-06 23:55:41.63071
+S-129,FR-39|fs01|4,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 23:55:41.63071,2026-12-06 23:55:41.63071
+S-130,FR-39|fs01|4,FR-39,Data sent out with a command-line HTTP client (POST or PUT of a file or data),medium,2026-12-06 23:56:55.865319,2026-12-06 23:56:55.865319
+S-130,FR-59|fs01|9,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:57:28.239247,2026-12-06 23:57:28.239247
+S-131,FR-57|135.116.68.125|3,FR-57,"Scripted HTTP client user agent at the public application, Entra or Microsoft Graph",low,2026-12-06 23:57:28,2026-12-06 23:57:28
+S-132,FR-35|fs01|2,FR-35,Burst of discovery commands on one host,low,2026-12-06 23:58:43.665071,2026-12-06 23:58:43.665071
+S-133,FR-59|web01|10,FR-59,Azure Run Command script starts a reconnaissance or credential tool,medium,2026-12-06 23:59:20.087628,2026-12-06 23:59:20.087628
+S-133,FR-37|10.10.1.20|1,FR-37,Internal port scan (many or sensitive ports on one host within a minute) or a scanning tool,medium,2026-12-06 23:59:21.138955,2026-12-06 23:59:17.552437
+S-134,FR-26|dc01|1,FR-26,Commands run through a remote PowerShell (WinRM) session,medium,2026-12-07 00:00:18.877286,2026-12-07 00:00:18.877286
+S-135,FR-24|web01|2,FR-24,Instance metadata or managed-identity token requested from a command line,medium,2026-12-07 00:01:02.955037,2026-12-07 00:01:02.955037
