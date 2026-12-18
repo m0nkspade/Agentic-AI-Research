@@ -55,7 +55,7 @@ way the stock alerts were scored in [Gap A baseline](alert-baseline.md).
 | Rules | 64, in `Utils/fixed_rules/rules/`, one Sigma-style YAML file each: title, logic in words, references, log sources, ATT&CK, level, false positives, and a DuckDB query over the store's normalised records |
 | Sources | 42, in [fixed-rules/sources.csv](fixed-rules/sources.csv), each with title, publisher, URL, publication date and how the date was read. Published between 5 Dec 2017 and 6 Dec 2026 (the SigmaHQ commit pinned at 02:32 UTC); ten are ARTEX reports from 21 Oct to 5 Dec 2026 |
 | Engine | `Utils/fixed_rules/fixed_rules.py`: builds shared views (process starts from MDE, Sysmon, 4688 and auditd; script blocks and transcripts; network connections), runs every rule, groups hits into alerts and scores them with `alert_baseline.py`'s own label loading and matching |
-| Freeze | Commit `9fd4c14`, before the first scoring run. Two post-scoring fixes, each in its own commit: FR-49's query (`7d4b371`) and the log-source lists of FR-26, FR-27 and FR-33 (`ffca865`) |
+| Freeze | Commit `ed037db`, before the first scoring run. Two post-scoring fixes, each in its own commit: FR-49's query (`e99178b`) and the log-source lists of FR-26, FR-27 and FR-33 (`915e862`). On 18 Dec 2026 the repository's history was rewritten to remove a third-party PDF, which changed every commit id; the ids here are the new ones, and the rewrite kept each commit's original author and commit dates (the freeze was `9fd4c14`, the first scoring run `1b0852e`, before the rewrite) |
 
 The rules were written from the guidance and the log schemas, and tested only on records
 before the run (the `check` mode limits every view to records before 18:42). Changes made
@@ -99,7 +99,7 @@ The same as the [Gap A baseline](alert-baseline.md#method), so the two can be co
 
 ## Results
 
-Scores are from the frozen rules (commit `9fd4c14`). The two post-scoring fixes change no step
+Scores are from the frozen rules (commit `ed037db`). The two post-scoring fixes change no step
 count; see [Post-scoring fixes](#post-scoring-fixes).
 
 ### Per tactic
@@ -363,7 +363,7 @@ other count changes.
 
 **Fix 1: FR-49's query.** While checking the rules that never fired, FR-49 turned out to be unable to fire: it looked
 for app-only Graph calls with `UserId IS NULL`, but the store records an empty string for them.
-The fix (`nullif(UserId, '') IS NULL`, commit `7d4b371`) changes nothing else. Scores before
+The fix (`nullif(UserId, '') IS NULL`, commit `e99178b`) changes nothing else. Scores before
 and after:
 
 | | Before (frozen) | After the fix |
@@ -380,7 +380,7 @@ S-117 was already reached by FR-48.
 which rules the ablation reruns when a source is dropped. Three lists did not match their
 queries. FR-26 and FR-27 read the shared process table, which includes auditd process starts
 from Syslog, without listing Syslog. FR-33 listed the three PowerShell script sources but reads
-only the process table. Commit `ffca865` corrects the lists and changes no query. None of the
+only the process table. Commit `915e862` corrects the lists and changes no query. None of the
 three rules had hits from a source it did not list, so no score moves:
 
 | | Frozen | After both fixes |
@@ -437,8 +437,8 @@ ARTEX_STORE=/path/to/Research/Scripts/DATA/artex-store Utils/labeling/.venv/bin/
 `matches.csv` (step and alert pairs), `steps.csv`, `tactics.csv`, `rules.csv`, `comparison.csv`
 (against `Docs/alert-baseline/steps.csv`) and `log-sources.csv` (the ablation, which takes
 several minutes). `--out` writes elsewhere, `--rules` runs a subset, `--drop` removes log sources,
-`--no-ablation` skips the ablation. To reproduce the frozen scores, check out `9fd4c14` (or
-`1b0852e`, which adds its outputs). The output files hold ids, titles, entities and times, no
+`--no-ablation` skips the ablation. To reproduce the frozen scores, check out `ed037db` (or
+`9023f44`, which adds its outputs). The output files hold ids, titles, entities and times, no
 command lines; the credential scan in `artex_labels/secrets.py` finds nothing in them.
 
 ## Per step
