@@ -4,3 +4,7 @@ hosts/
 ~$*
 .venv/
 __pycache__/
+
+# Third-party paper under arXiv's non-exclusive licence: keep a local copy only, never commit it
+Docs/**/2611.07611v1.pdf
+Docs/2611.07611v1.pdf

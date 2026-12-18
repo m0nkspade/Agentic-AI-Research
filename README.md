@@ -27,6 +27,7 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 | [`Utils/labeling/`](Utils/labeling/) | `./labels`, the tool that proposes, reviews and exports labels for AIR-DS-2026-001 ([its README](Utils/labeling/README.md)) |
 | [`Scripts/range/azure/`](Scripts/range/azure/) | `range.sh` plus per-VM setup files for the Azure cyber range |
 | `Scripts/range/azure.zip` | Zipped copy of `Scripts/range/azure/` |
+| [`LICENSE`](LICENSE), [`LICENSES/`](LICENSES/) | MIT licence for the code, and the full texts of all three licences used here (see [Licence](#licence)) |
 | `Scripts/DATA/` | The labeling tool's store (`artex-store/`) and the datasets' README. Git-ignored, so local disk only. The datasets themselves are on the SanDisk. |
 
 ## The gap
@@ -142,4 +143,21 @@ Other options: `-g` resource group, `-l` region, `-s` subscription, `-k` SSH pub
 
 ## Licence
 
-No licence yet; this repo is private. Each dataset keeps its own licence. AIR-DS, SecRespond and AIT are non-commercial.
+This repository is public. Its contents carry three licences, by kind of content; the full texts are in [`LICENSES/`](LICENSES/).
+
+| What | Where | Licence |
+|---|---|---|
+| Code: programs, scripts, detection rules and range templates | [`Utils/`](Utils/), [`Scripts/`](Scripts/), and the Python build scripts under `Docs/` | MIT ([`LICENSE`](LICENSE)) |
+| Writing and figures | This README and [`Docs/`](Docs/), including the paper's LaTeX sources, figures and Word draft | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
+| Labels and other data derived from AIR-DS-2026-001 | [`labels/`](labels/), the dataset card in [`Utils/labeling/hf/`](Utils/labeling/hf/), and every `.csv` file under `Docs/` | [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt), inherited from the source dataset: non-commercial use only, with credit to the dataset's author |
+
+Third-party files keep their own licences:
+
+- [`Docs/Sources/2605.21956v1.pdf`](Docs/Sources/2605.21956v1.pdf): CC BY-NC-ND 4.0, © its authors.
+- [`Docs/Sources/Cyber_Security_in_the_Age_of_Attack_Agents_A_Timel.pdf`](Docs/Sources/Cyber_Security_in_the_Age_of_Attack_Agents_A_Timel.pdf): CC BY 4.0, © Xavier Bellekens.
+- `Docs/Submittals/air-ds-labels-ieee/acm.csl` and `ieee.csl`: CC BY-SA 3.0, from the Citation Style Language project.
+- `Docs/Submittals/air-ds-labels-ieee/templates/acm-interim-layout.docx`: ACM's Word template, © ACM.
+
+The fixed rules are written from the published defender guidance listed in [`Docs/fixed-rules/sources.csv`](Docs/fixed-rules/sources.csv); credit for the detection ideas belongs to those sources.
+
+The datasets themselves are not in this repository. Each keeps its own licence; AIR-DS, SecRespond and AIT are non-commercial.
