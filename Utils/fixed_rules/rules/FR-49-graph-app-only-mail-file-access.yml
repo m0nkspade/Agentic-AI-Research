@@ -1,6 +1,6 @@
 id: FR-49
 title: Mailbox or file content read through Microsoft Graph with an application (app-only) token
-status: frozen
+status: frozen, post-scoring fix
 date: 2026-12-18
 references: [msft-2024-midnight-blizzard, cisa-2021-aa21-008a]
 attack: [T1114.002, T1530]
@@ -15,5 +15,8 @@ falsepositives: |
   Mail archiving, e-discovery and backup applications.
 query: |
   SELECT source, record_key, ts, coalesce(js(raw, '$.ServicePrincipalId'), app, '-') AS entity FROM "MicrosoftGraphActivityLogs"
-  WHERE js(raw, '$.UserId') IS NULL
+  WHERE nullif(js(raw, '$.UserId'), '') IS NULL
     AND regexp_matches(lower(coalesce(target, '')), '^/(v1\.0|beta)/(users/[^/]+/(messages|mailfolders|events|calendar|drive|drives|onenote|contacts)|drives/|sites/|me/(messages|drive))')
+# Post-scoring fix (2026-12-18, after the first scoring run): the frozen query tested
+# UserId IS NULL, but Graph activity records of app-only calls carry an empty UserId (''),
+# so the rule could never match. The condition now treats '' as no user. Nothing else changed.

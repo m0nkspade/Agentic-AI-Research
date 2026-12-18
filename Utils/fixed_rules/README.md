@@ -113,3 +113,12 @@ automation scripts and the operator's activity were deliberately left to fire.
 | FR-64 | 95 → 10 | `Get-MpComputerStatus` removed: it was not in any source, and the site's monitoring script calls it. |
 | FR-57, FR-63 | 284, 1,844 | Left as they are: the hits are the lab operator (scripted clients; building the range through ARM) and the SIEM connector. |
 | all script-text rules | | PowerShell from Defender for Endpoint's own Azure extension handler and investigation scripts is dropped from `script`. The Run Command download folder (`C:\Packages\Plugins\Microsoft.CPlat.Core.RunCommand*`) is deliberately not excluded: the Run Command guidance names it as where attacker scripts land. |
+
+### Post-scoring fixes
+
+Made after the first scoring run, each in its own commit; `Docs/fixed-rules.md` reports the
+scores before and after.
+
+| Rule | Bug | Fix |
+|---|---|---|
+| FR-49 | Tested `UserId IS NULL` for app-only Graph calls; the store gives those an empty string, so the rule could never fire. | `nullif(UserId, '') IS NULL`. |
