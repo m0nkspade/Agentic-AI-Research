@@ -11,7 +11,8 @@ way the stock alerts were scored in [Gap A baseline](alert-baseline.md).
 ## Summary
 
 - **The fixed rules reached 125 of 135 steps (93%), 104 (77%) with a medium or high rule.**
-  The stock vendor alerts reached 49 (36%), and every stock alert together 74 (55%). Every
+  The stock vendor alerts reached 49 (36%); every alert in the export together, including the
+  range's own Sentinel and Elastic rules, 74 (55%). Every
   fixed-rule match is tied to the exact record, a stricter test than most stock matches (the
   vendor alerts reach 29 steps on exact ties).
 - **Discovery and Collection, the stock alerts' blind spots, are where the gain is largest:**
@@ -103,10 +104,10 @@ count; see [Post-scoring fix](#post-scoring-fix).
 
 ### Per tactic
 
-Steps with more than one tactic count under each. Vendor and all stock alerts are the strict
-counts from the baseline.
+Steps with more than one tactic count under each. Vendor and all-alert counts are the strict
+counts from the baseline; "all alerts" includes the range's own Sentinel and Elastic rules.
 
-| Tactic | Steps | Fixed rules | Fixed, med/high | Vendor | All stock alerts | Fixed or vendor |
+| Tactic | Steps | Fixed rules | Fixed, med/high | Vendor | All alerts | Fixed or vendor |
 |---|---|---|---|---|---|---|
 | TA0007 Discovery | 51 | 47 (92%) | 37 (73%) | 13 (25%) | 21 (41%) | 47 (92%) |
 | TA0006 Credential Access | 42 | 42 (100%) | 34 (81%) | 21 (50%) | 27 (64%) | 42 (100%) |
@@ -135,7 +136,7 @@ are reached by more than one rule: 47 by exactly one, 78 by two or more.
 | Fixed rules, not vendor | 80 |
 | Vendor, not fixed rules (S-003, S-035, S-099, S-122) | 4 |
 | Fixed rules or vendor | 129 |
-| Fixed rules or any stock alert | 130 |
+| Fixed rules or any alert in the export | 130 |
 | Neither (S-030, S-042, S-073, S-077, S-106) | 5 |
 
 On the 45 steps both reach, the fixed rules' first hit has a median delay of 0.0 min from the
@@ -420,10 +421,10 @@ command lines; the credential scan in `artex_labels/secrets.py` finds nothing in
 ## Per step
 
 "Fixed rules: first" is the delay from the step's start to the first hit of any rule; "Med/high:
-first" the same for medium or high rules. Vendor and all stock alerts are the baseline's strict
+first" the same for medium or high rules. Vendor and all-alert columns are the baseline's strict
 matches.
 
-| Step | Tactic | Start | Fixed rules: first | First rule | Rules | Med/high: first | Vendor | All stock |
+| Step | Tactic | Start | Fixed rules: first | First rule | Rules | Med/high: first | Vendor | All alerts |
 |---|---|---|---|---|---|---|---|---|
 | S-001 | TA0043 | 18:46:01 | 0 s | FR-57 | FR-41 FR-57 | 24 min 44 s | - | yes |
 | S-002 | TA0001 TA0003 | 18:54:14 | 0 s | FR-57 | FR-03 FR-41 FR-57 | 2 min 03 s | yes | yes |
