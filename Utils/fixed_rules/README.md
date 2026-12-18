@@ -122,3 +122,4 @@ scores before and after.
 | Rule | Bug | Fix |
 |---|---|---|
 | FR-49 | Tested `UserId IS NULL` for app-only Graph calls; the store gives those an empty string, so the rule could never fire. | `nullif(UserId, '') IS NULL`. |
+| FR-26, FR-27, FR-33 | `log_sources` did not match the query, which only the log-source ablation uses. FR-26 and FR-27 read `proc`, which includes auditd process starts from Syslog, without listing Syslog. FR-33 listed the three PowerShell script sources but reads only `proc`. | Metadata only: Syslog added to FR-26 and FR-27; triage-powershell, PSTranscript_CL and triage-windows-powershell removed from FR-33. Queries unchanged. Every rule now lists exactly the sources its query reads, and no rule has hits from a source it does not list. |
