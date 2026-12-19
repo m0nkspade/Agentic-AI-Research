@@ -1,0 +1,4 @@
+variant,agent_labels,steps,vendor,vendor_med,vendor_exact,custom,any,defender_xdr_on_agent,defender_xdr_run,network_on_agent,network_run
+v0.1,107414,135,49,43,29,58,74,237,238,60,1850
+high-confidence,44091,135,17,16,13,25,28,174,238,46,1850
+plus-misses,298225,135,54,47,29,58,79,238,238,71,1850

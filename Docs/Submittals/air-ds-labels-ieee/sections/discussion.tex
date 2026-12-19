@@ -11,16 +11,48 @@ Without such a control we cannot say that the agent evaded detection \emph{bette
 would: much of what was missed (\S\ref{sec:why}) is living off the land through valid
 identities and management channels, which is hard for any detector whoever the attacker is.
 
+\paragraph*{Reference labels, not ground truth}
+The labels can call legitimate activity the agent's, and they can miss the agent's activity.
+Both kinds of error are known to occur: scoring the alerts exposed misses (below), and no one
+has yet checked the labels against what the agent actually did. The only independent record
+of that would be the agent's own transcript, which the source's author plans for v1.1.0; when
+it is released we will match every transcript action to labelled records and report both
+error rates.
+
+\paragraph*{Circularity}
+Scoring detectors against labels that rules produced invites the objection that we grade
+detectors against our own detection. Three things limit it. The alert streams were quarantined
+before labelling and the labels frozen before any alert was examined
+(\S\ref{sec:method}). The rules attribute rather than detect: they start from the agent's
+footholds and follow provenance---process lineage, logon sessions, tokens, flows---asking
+whether the agent caused a record, not whether it looks malicious. And the stock alerts
+scored here were written by vendors, independently of our rules. The weak point is the seed
+rules, which do resemble detections (a web server or database starting a process, encoded
+Python in a pod, Run Command scripts). A detector built on the same idea is credited for
+exactly the records the seeds chose and cannot be credited for agent activity they missed, so
+detectors that share seed logic should be reported with and without those rules.
+
 \paragraph*{One labeller}
 The labels were reviewed by one person, with AI assistance in splitting steps. Rules make the
 process auditable---every label names the rule and decision behind it---but they do not
-measure agreement. \todo{Second-labeller study: independently label a stratified sample of
-steps and records; report Cohen's $\kappa$ for actor class and step assignment.}
+measure agreement. To measure it, a second labeller who has not seen the labels or the rules
+rates a blind stratified sample of 300 records from the run window, drawn from six strata: agent actions, agent effects,
+lab-operator and benign-automation records, unlabelled records within two minutes of agent
+activity on the same host, and other unlabelled records. The sample file shows no label, rule
+or stratum. We report Cohen's $\kappa$ for agent versus not agent and for the three actor
+classes, with bootstrap intervals, and estimate the false-label rate (from the agent strata)
+and the miss rate (from the unlabelled strata), each weighted by stratum size. The sample
+omits the triage sources, whose archives hold live attack tools, and copies of records, so it
+covers \num{48027} of the agent labels (45\%). \todo{Report the second labeller's
+$\kappa$, false-label and miss rates from \texttt{Docs/second-labeller/agreement.md}.}
 
 \paragraph*{Known gaps}
 Scoring the alerts exposed one gap: ten certificate-services and Kerberos records of the ESC1
 step (\stp{056}) carry no label, because no rule reaches certificate-services events. Twelve
-alerts that score as false positives point at them. Following our freezing rule we did not
+alerts that score as false positives point at them. A later check with hand-written rules found
+more unlabelled agent records: web-shell file writes on
+\texttt{web01}, PostgreSQL file reads on \texttt{lnx01}, its port scans and kubelet calls, and a
+few directory-service events. Following our freezing rule we did not
 change v0.1.0; the gap is in the adjudication log, will be fixed in the next version, and the
 baseline will be reported under both. In addition, 452 agent records are assigned to a step by
 time alone, a few Run Command transcripts on \texttt{dc01} are unlabelled, and some sources

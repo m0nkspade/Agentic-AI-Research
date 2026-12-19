@@ -192,5 +192,17 @@ alerts.
 
 \subsection{Sensitivity}
 Halving the entity slack to \SI{\pm30}{s} lowers vendor coverage from 49 to 46 steps and any
-strict coverage from 74 to 67; the exact-record count (29) does not depend on it.
-\todo{Add the $\pm$120\,s row from \texttt{alert\_baseline.py}.}
+strict coverage from 74 to 67; doubling it to \SI{\pm120}{s} raises them to 54 and 81. The
+exact-record count (29) does not depend on it.
+
+The labels are reference labels (\S\ref{sec:limits}), so we also rescored every alert under
+two altered copies of them. Treating every medium- or low-confidence agent label as wrong
+leaves the \num{44091} high-confidence ones and lowers vendor coverage from 49 to 17 steps
+and any strict coverage from 74 to 28; Defender XDR precision falls to 174 of 238. This bound
+is harsh: medium confidence mostly marks records reached by pivoting from a confirmed agent
+record (\num{60971} of \num{63183}), not doubtful ones. Adding every record the adjudication
+log lists as a likely miss (\num{190811} records, mostly kubelet and scan flows from
+\texttt{lnx01}), each placed in the step of the nearest agent record, raises vendor coverage
+to 54--56 steps and any strict coverage to 79--82, depending on whether a record is placed by
+its own host or by its source address. That bound is post hoc: the list was made after
+scoring. The second-labeller study (\S\ref{sec:limits}) is meant to narrow the range.

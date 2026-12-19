@@ -418,6 +418,28 @@ decide on them openly:
 Relabelling after looking at detector output would favour the alerts, so any change should be
 recorded as post-hoc and these scores rerun both ways.
 
+## Label sensitivity
+
+The labels are reference labels: they can call other activity the agent's, and they can miss
+the agent's. `Utils/labeling/label_sensitivity.py` rescores every alert under altered copies of
+the labels (labels/ itself is untouched) and writes them to `sensitivity/`.
+
+| labels | agent labels | vendor | vendor med+ | vendor exact | custom | any alert | Defender XDR on agent | Suricata and Zeek on agent |
+|---|---|---|---|---|---|---|---|---|
+| v0.1 (frozen) | 107,414 | 49 | 43 | 29 | 58 | 74 | 237 of 238 | 60 of 1,850 |
+| high confidence only | 44,091 | 17 | 16 | 13 | 25 | 28 | 174 of 238 | 46 of 1,850 |
+| plus logged misses | 298,225 | 54 | 47 | 29 | 58 | 79 | 238 of 238 | 71 of 1,850 |
+
+- **High confidence only** treats every medium- or low-confidence agent label as wrong. A harsh
+  lower bound: 60,971 of the 63,183 medium labels were reached by pivoting from a confirmed
+  agent record.
+- **Plus logged misses** adds every record `labels/adjudication.md` lists as a likely miss
+  (190,811, mostly kubelet and scan flows from lnx01), each in the step of the nearest agent
+  record on its host or its source address's host. Placing by the record's own host only gives
+  56 vendor and 82 any-alert steps. Post hoc: the list was made after scoring.
+
+The second-labeller study (`Docs/second-labeller/`) estimates the actual error rates.
+
 ## Caveats
 
 - **Entity matches can credit the wrong step.** The agent drove several channels from its

@@ -2,6 +2,9 @@
 
 Our goal is labels that a detector can be scored against at the level of individual records,
 that say \emph{which} step of the intrusion each record belongs to, and that can be audited.
+We call them \emph{reference labels}, not ground truth: they are what a documented process
+concluded from the logs, not a record of what the agent did, and they can be wrong in both
+directions. Section~\ref{sec:limits} sets out how we measure that.
 Fig.~\ref{fig:pipeline} shows the pipeline.
 
 \begin{figure*}[t]
