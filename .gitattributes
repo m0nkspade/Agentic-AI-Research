@@ -1,0 +1,4 @@
+# Left out of GitHub's release archives, and so out of the Zenodo copy:
+# third-party files that are not ours to archive permanently.
+Docs/Sources export-ignore
+Docs/Submittals/air-ds-labels-ieee/templates/acm-interim-layout.docx export-ignore

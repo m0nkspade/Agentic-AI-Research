@@ -1,0 +1,26 @@
+{
+  "title": "Who Caught the Agent? Reference labels, tooling and detector baselines for AIR-DS-2026-001",
+  "upload_type": "dataset",
+  "description": "<p>Record-level reference labels for AIR-DS-2026-001, the public enterprise telemetry of a real LLM-agent intrusion (the ARTEX agent against a 15-VM Azure enterprise, 6&ndash;7 December 2026): 144,346 labelled records across 19 log sources, of which 107,414 are the agent's, grouped into 135 time-ordered attack steps mapped to MITRE ATT&amp;CK, with an artefact register, an indicator register and a crosswalk of duplicated records.</p><p>The archive also holds the labelling tool, the two detector baselines (stock vendor alerts, and 64 fixed rules written from published defender guidance), the label-sensitivity analysis, the blind second-labeller sample and scorer, and the paper's LaTeX sources.</p><p>No source records are included: the labels are keys into the gated source dataset on Hugging Face.</p>",
+  "creators": [
+    {"name": "Zuniga, Joshua O."},
+    {"name": "Khan, Moazzam"}
+  ],
+  "access_right": "open",
+  "license": "cc-by-nc-4.0",
+  "keywords": [
+    "LLM agents",
+    "agentic intrusion",
+    "intrusion detection",
+    "security labels",
+    "MITRE ATT&CK",
+    "SOC",
+    "AIR-DS-2026-001",
+    "ARTEX"
+  ],
+  "notes": "Licences by part, as set out in the README's Licence section and the LICENSE and LICENSES/ files: code (Utils/, Scripts/ and the Python build scripts under Docs/) is MIT; writing and figures (README and Docs/) are CC BY 4.0; labels and other data derived from AIR-DS-2026-001 (labels/, the dataset card and every .csv file under Docs/) are CC BY-NC 4.0, inherited from the source dataset. The record-level licence shown is the most restrictive of the three. Third-party papers and ACM's Word template are left out of this archive.",
+  "related_identifiers": [
+    {"identifier": "https://huggingface.co/datasets/r3nzsec/air-ds-2026-001-artex-mizan-chain", "relation": "isDerivedFrom"},
+    {"identifier": "https://huggingface.co/datasets/m0nkspade/air-ds-2026-001-labels", "relation": "isSupplementedBy"}
+  ]
+}
