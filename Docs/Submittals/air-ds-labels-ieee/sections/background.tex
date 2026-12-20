@@ -21,15 +21,27 @@ copy using source-planned honeypots; against \artex{} on CVE-Bench, real comprom
 from 20/40 to 0/40. Deception and misdirection~\cite{soosahabi2026misdirection} change what the
 agent achieves; our question is what a defender's existing telemetry sees.
 
+\paragraph*{Measuring detection}
+The few measurements come from labs. Jin et al.~\cite{jin2026adaptive} had 36 teams steer LLM
+agents against ten container networks for four days: five host rules flagged 94.5\% of
+compromised environments but missed most individual steps, and adding two provenance detectors
+raised step recall to 77.6\%; the logs are not released. ZERO-APT~\cite{zheng2026zeroapt}
+pits attack agents against an LLM defender reading Sysmon on one Windows host and reports
+attack success, not coverage. On simulated agent (MCP) traffic, Suricata's ET rules raise
+almost no alerts~\cite{sohail2026beacons}. Other work attributes an attack agent to its model
+or harness, from shell commands~\cite{ediga2026trace} or honeypot probes~\cite{
+pasquini2026shibboleth}, which presumes the agent has been seen. We ask whether the alerts a
+SOC already runs see a real agent at all, step by step.
+
 \paragraph*{Datasets}
-Agent-traffic data such as ANT~\cite{ant2026} records coding agents, but only 416 of its
-\num{3114} episodes are cyber misuse, all against OWASP Juice Shop. Honeypot corpora capture
-LLM agents as SSH operators or internet scanners~\cite{dtu2026honey,reworr2024honeypot,
-ctu2026honeyllm}. Classic enterprise intrusion datasets---DARPA
+Agent-traffic data such as ANT~\cite{ant2026} records agents' network traffic, but only 416 of
+its \num{3114} episodes are cyber misuse, over three tasks of which one (OWASP Juice Shop)
+attacks a web application. Honeypot work fingerprints LLM-based attackers through deception or
+watches AI hacking agents in the wild~\cite{dtu2026honey,reworr2024honeypot}, or uses LLMs as
+the honeypot~\cite{ctu2026honeyllm}. Classic enterprise intrusion datasets---DARPA
 OpTC~\cite{optc}, LANL~\cite{lanl}, AIT-LDS~\cite{ait2022}, CSE-CIC-IDS2018~\cite{cicids2018}
 and BOTSv3~\cite{botsv3}---have the multi-source telemetry a SOC sees, but their attackers
-are human or scripted. \airds{}~\cite{cruz2026airds} is the only one that combines a real
-agentic attacker with enterprise telemetry, which is why we label it.
-
-\todo{Position against any 2026 agent-detection evaluations found in the venue's recent
-proceedings; verify the dataset citations at their URLs (most lack author lists).}
+are human or scripted. Traffic from real \artex{} runs has also been released: two sessions
+against OWASP Juice Shop, web and network only, labelled per session~\cite{
+ramadhan2026artexweb}. \airds{}~\cite{cruz2026airds} is the only one that combines a real
+agentic attacker with multi-source enterprise telemetry, which is why we label it.
