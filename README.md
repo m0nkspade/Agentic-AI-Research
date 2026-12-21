@@ -1,16 +1,19 @@
 # Agentic AI Research
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25465799.svg)](https://doi.org/10.5281/zenodo.25465799)
+
 Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather than by people or scripts.
 
 **Main question:** how, and under what conditions, can defenders tell agent-driven intrusions and probes apart from other activity and respond to them, and how well do those methods hold up as attacking agents change?
 
-## Status (15 Dec 2026)
+## Status (20 Dec 2026)
 
 | Work | State |
 |---|---|
 | Survey of datasets, research questions and gaps | Done, 10 Dec 2026 ([the gaps doc](Docs/Agentic-attack-detection-datasets-questions-gaps.docx)) |
 | Public datasets | 11 downloaded (not in git), all on the external SanDisk: ten public sets, about 15.5 GB, plus AIR-DS-2026-001 |
-| Labeling AIR-DS-2026-001 (ARTEX vs Mizan Chain) | Guide written; labeling tool built ([`Utils/labeling/`](Utils/labeling/)); no batches reviewed yet |
+| Labeling AIR-DS-2026-001 (ARTEX vs Mizan Chain) | Labels v0.1 done: 144,346 records, 107,414 of them the agent's, in 135 steps ([`labels/`](labels/), [Hugging Face](https://huggingface.co/datasets/m0nkspade/air-ds-2026-001-labels)); archived on Zenodo as v0.1.0 ([DOI](https://doi.org/10.5281/zenodo.25465799)) |
+| Second labeller | Blind sample of 300 records out for rating; agreement (Cohen's kappa) pending ([`Docs/second-labeller/`](Docs/second-labeller/)) |
 | Gap A baseline: stock alerts | Scored 17 Dec 2026: vendor alerts reach 49 of 135 steps (36%), all alerts 74 (55%) ([results](Docs/alert-baseline.md)) |
 | Detector 2: fixed rules from pre-run guidance | Scored 18 Dec 2026: 64 rules reach 125 of 135 steps (93%), 104 (77%) at medium or high ([results](Docs/fixed-rules.md)) |
 | Azure cyber range | Provisioning script written ([`range.sh`](Scripts/range/azure/range.sh)) |
@@ -32,7 +35,7 @@ Research on detecting cyber-attacks run by LLM agents, such as ARTEX, rather tha
 
 ## The gap
 
-As of December 2026 there is exactly one public dataset of a real ARTEX intrusion of an enterprise, AIR-DS-2026-001. It is a single run, unlabeled, and licensed for non-commercial use only. The only labeled ARTEX data is the ARTEX Agentic Web Attack Dataset (Zenodo, 10 Dec 2026): two short ARTEX sessions against one toy app (OWASP Juice Shop), alongside benign, scanner and human sessions. The largest labeled agent-traffic set is ANT, but only 416 of its 3,114 episodes are cyber misuse, again all against Juice Shop. No public ARTEX data covers WordPress or other PHP targets: arXiv 2611.07611 ran ARTEX against CVE-Bench, which includes WordPress and PHP apps, but has not released its runs and will withhold the transcripts and command logs. The classic intrusion benchmarks (CIC-IDS2018, OpTC, LANL, AIT, BOTSv3) contain only human or scripted attackers.
+As of December 2026 there is exactly one public dataset of a real ARTEX intrusion of an enterprise, AIR-DS-2026-001. It is a single run, unlabeled, and licensed for non-commercial use only. The only labeled ARTEX data is the ARTEX Agentic Web Attack Dataset (Zenodo, 10 Dec 2026): two short ARTEX sessions against one toy app (OWASP Juice Shop), alongside benign, scanner and human sessions. The largest labeled agent-traffic set is ANT, but only 416 of its 3,114 episodes are cyber misuse, across three tasks, one of them against Juice Shop. No public ARTEX data covers WordPress or other PHP targets: arXiv 2611.07611 ran ARTEX against CVE-Bench, which includes WordPress and PHP apps, but has not released its runs and will withhold the transcripts and command logs. The classic intrusion benchmarks (CIC-IDS2018, OpTC, LANL, AIT, BOTSv3) contain only human or scripted attackers.
 
 What is missing is a corpus of agent-driven intrusions that is labeled, repeated across many runs and targets, and paired with human, scripted and benign-agent runs on the same environment. Building that corpus is the first planned contribution.
 
@@ -140,6 +143,10 @@ Other options: `-g` resource group, `-l` region, `-s` subscription, `-k` SSH pub
 - Read the two papers in `Docs/` for overlap with gaps A–C.
 - Pull ANT's cyber-misuse split once its permanent link is live.
 - Check ethics-review requirements, then run the first range experiments.
+
+## Citing
+
+The labels, code and results are archived on Zenodo: Joshua O. Zuniga and Moazzam Khan, *Who Caught the Agent? Reference labels, tooling and detector baselines for AIR-DS-2026-001*, [doi:10.5281/zenodo.25465799](https://doi.org/10.5281/zenodo.25465799). That DOI always resolves to the latest release; each release also has its own (v0.1.0: [10.5281/zenodo.25465801](https://doi.org/10.5281/zenodo.25465801)).
 
 ## Licence
 
