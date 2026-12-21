@@ -42,8 +42,10 @@ FRONT = {"Abstract": ("AbsHead", "ABSTRACT", "Abstract"),
          "Keywords": ("KeyWordHead", "KEYWORDS", "KeyWords"),
          "References": ("ReferenceHead", "REFERENCES", None)}
 # Column widths (twips) per table, in document order; each sums to one column, 4,800 (3.33 in).
-TABLE_COLS = [[1150, 750, 2900], [3700, 1100], [1230, 500, 750, 750, 750, 820],
-              [2300, 500, 1000, 1000]]
+TABLE_COLS = [[1150, 750, 2900], [3700, 1100], [1390, 420, 730, 700, 700, 860],
+              [2700, 460, 820, 820]]
+# Font size (half-points) for tables too wide for the 8 pt default: Table 3's six columns.
+TABLE_SZ = {2: 15}
 
 
 def read(p):
@@ -122,8 +124,10 @@ def front_matter():
     get = lambda cmd, s: re.search(r"\\%s\{(.*?)\}\n?" % cmd, s).group(1)
     # One block per \author{...}, each followed by its own \affiliation and \email.
     head = main[main.index("\\author{"):main.index("\\begin{abstract}")]
+    opt = lambda cmd, s: (re.search(r"\\%s\{(.*?)\}" % cmd, s) or [None, ""])[1]
     authors = [{"name": get("author", b), "institution": get("institution", b),
-                "country": get("country", b), "email": get("email", b)}
+                "place": ", ".join(x for x in (opt("city", b), opt("state", b), get("country", b)) if x),
+                "email": get("email", b)}
                for b in re.split(r"\n(?=\\author\{)", head)]
     return {"title": re.search(r"\\title\{(.*?)\}\n", main).group(1), "authors": authors,
             "ccs": re.findall(r"\\ccsdesc(?:\[\d+\])?\{(.*?)\}\n", main),
@@ -139,7 +143,7 @@ def document(fm):
     body = macros(resolve_refs(floats(body), secrefs))
     ccs = "; ".join(r"\textbullet{} \textbf{%s} $\rightarrow$ \textit{%s}" % tuple(c.split("~", 1))
                     for c in fm["ccs"])
-    author_tex = r" \and ".join(r"%s\\ %s\\ %s\\ %s" % (a["name"], a["institution"], a["country"], a["email"])
+    author_tex = r" \and ".join(r"%s\\ %s\\ %s\\ %s" % (a["name"], a["institution"], a["place"], a["email"])
                                for a in fm["authors"])
     return rf"""\documentclass{{article}}
 \newcommand{{\todo}}[1]{{\textbf{{[TODO: #1]}}}}
@@ -282,18 +286,27 @@ def document_xml(s, fm, template_doc):
     return fit_tables(s)
 
 
+# An empty 10 pt line after every table, so its bottom rule does not touch the next figure or text.
+TABLE_GAP = ('<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="200" w:lineRule="exact" />'
+             '<w:ind w:firstLine="0" /></w:pPr></w:p>')
+
+
 def fit_tables(s):
     tables = list(re.finditer(r"<w:tbl>.*?</w:tbl>", s, re.S))
     if len(tables) != len(TABLE_COLS):
         raise SystemExit(f"expected {len(TABLE_COLS)} tables, found {len(tables)}")
-    for m, cols in reversed(list(zip(tables, TABLE_COLS))):
+    for i, (m, cols) in reversed(list(enumerate(zip(tables, TABLE_COLS)))):
         t = m.group(0)
+        if i in TABLE_SZ:
+            sz = f'<w:sz w:val="{TABLE_SZ[i]}" /><w:szCs w:val="{TABLE_SZ[i]}" />'
+            t = re.sub(r"<w:r><w:rPr>(.*?)</w:rPr>", lambda r: f"<w:r><w:rPr>{r.group(1)}{sz}</w:rPr>", t)
+            t = t.replace("<w:r><w:t", f"<w:r><w:rPr>{sz}</w:rPr><w:t")
         t = t.replace('<w:tblW w:type="auto" w:w="0" />',
                       f'<w:tblW w:type="dxa" w:w="{sum(cols)}" /><w:tblLayout w:type="fixed" />'
                       '<w:tblCellMar><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar>')
         grid = "".join(f'<w:gridCol w:w="{w}" />' for w in cols)
         t = re.sub(r"<w:tblGrid>.*?</w:tblGrid>", f"<w:tblGrid>{grid}</w:tblGrid>", t, flags=re.S)
-        s = s[:m.start()] + t + s[m.end():]
+        s = s[:m.start()] + t + TABLE_GAP + s[m.end():]
     return s
 
 
