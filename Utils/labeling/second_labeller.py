@@ -41,17 +41,11 @@ import duckdb
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from artex_labels import config  # noqa: E402
+from artex_labels.blind import FIELDS, OUT_DIR, SAMPLE, norm  # noqa: E402
 
-OUT_DIR = config.REPO / "Docs" / "second-labeller"
-SAMPLE = OUT_DIR / "sample.csv"
 SIZES = {"agent-action": 70, "agent-effect": 50, "lab-operator": 40, "benign-automation": 40,
          "unlabelled-near": 70, "unlabelled-other": 30}
 NEAR_MIN = 2
-FIELDS = ["sample_id", "source", "record_key", "ts_utc", "host", "actor_class", "notes"]
-CLASSES = ("agent", "lab-operator", "benign-automation", "unknown")
-ALIASES = {"operator": "lab-operator", "lab operator": "lab-operator", "benign": "benign-automation",
-           "benign automation": "benign-automation", "automation": "benign-automation",
-           "?": "unknown", "unsure": "unknown"}
 
 
 def connect():
@@ -113,12 +107,6 @@ def draw(seed, force):
     print(f"{len(rows)} records written to {SAMPLE} (seed {seed})")
     for s, n in SIZES.items():
         print(f"  {s:18} {n:>4} of {pops.get(s, 0):>9,}")
-
-
-def norm(v):
-    v = (v or "").strip().lower()
-    v = ALIASES.get(v, v)
-    return v if v in CLASSES else ("" if not v else "invalid:" + v)
 
 
 def kappa(pairs, weights=None, cats=None):

@@ -2,6 +2,11 @@
 import argparse
 
 
+def _blind_help():
+    from . import blind
+    return blind.HELP + "\n"
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="labels", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -39,6 +44,26 @@ def main(argv=None):
     x.add_argument("source")
     x.add_argument("record_key")
 
+    s = sub.add_parser("blind", help="second labeller: look at the sample and label it, with no label or rule shown "
+                                     "(./labels blind help explains it)")
+    s.format_help = _blind_help   # -h shows the same guide
+    s.add_argument("--sheet", help="the sheet to fill in (default Docs/second-labeller/moazzam-khan.csv)")
+    bs = s.add_subparsers(dest="action")
+    bs.add_parser("help", help="the guide: the four labels, the steps, every command")
+    bs.add_parser("list", help="how many rows are labelled, and the next ones to do (default)")
+    x = bs.add_parser("show", help="show the next row to label, a row by number, or several in short form")
+    x.add_argument("row", nargs="?", help="row number, such as 7 or R007 (default: the next one to label)")
+    x.add_argument("-n", type=int, help="rows to list from ROW on; patterns to list (default 25); "
+                                        "or records to list with --around (default 40)")
+    x.add_argument("--all", action="store_true", help="every row, in short form")
+    x.add_argument("--patterns", action="store_true", help="group the rows by host, account, process and command shape")
+    x.add_argument("--raw", action="store_true", help="add the original log record")
+    x.add_argument("--around", action="store_true", help="what else happened on that host, a minute either side")
+    x = bs.add_parser("mark", help="write a label into your sheet")
+    x.add_argument("row", nargs="+")
+    x.add_argument("actor_class", metavar="LABEL", help="agent, lab-operator, benign-automation or unknown")
+    x.add_argument("--note", default="")
+
     s = sub.add_parser("steps", help="draft attack steps from accepted agent records")
     s.add_argument("--gap", type=int, default=15, help="minutes of quiet that end a step (default 15)")
 
@@ -75,6 +100,9 @@ def main(argv=None):
     elif a.cmd == "review":
         from . import review
         review.run(a)
+    elif a.cmd == "blind":
+        from . import blind
+        blind.run(a)
     elif a.cmd == "steps":
         from . import steps
         steps.draft(gap_min=a.gap)

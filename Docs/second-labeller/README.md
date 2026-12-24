@@ -4,8 +4,9 @@ Measures how far an independent labeller agrees with the frozen labels in `label
 Cohen's kappa, and estimates both kinds of label error: false labels (records labelled
 agent that are not) and misses (agent records left unlabelled).
 
-**If you are the second labeller, open only `sample.csv` here.** The other files, once they
-exist, show the labels.
+**If you are the second labeller, stop here.** Label the sample with `./labels blind` from
+`Utils/labeling` (`./labels blind help` explains how). Here, open only `sample.csv` and your
+own sheet: the other files, once they exist, show the labels.
 
 | file | what it is |
 |---|---|

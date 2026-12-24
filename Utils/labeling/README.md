@@ -8,6 +8,75 @@ runs the guide's checks.
 Nothing here decides a label alone. Every label in `events.csv` comes from a batch someone
 accepted, or from a decision someone typed, and carries their initials.
 
+## Second labeller: start here
+
+**If you are labelling the 300-record sample, read only this section until you've sent your
+answers back.** The rest of this page describes the rules and what they found, which would
+give you the first labeller's answers.
+
+You need Python 3.9 or later, git and about 10 GB of free disk space, on macOS or Linux (on
+Windows, use WSL).
+
+**1. Get the logs** (about 4 GB). Request access to
+[AIR-DS-2026-001](https://huggingface.co/datasets/r3nzsec/air-ds-2026-001-artex-mizan-chain)
+on Hugging Face (approval is automatic) and create a
+[read token](https://huggingface.co/settings/tokens). Then:
+
+```bash
+python3 -m pip install -U huggingface_hub
+hf auth login
+hf download r3nzsec/air-ds-2026-001-artex-mizan-chain --repo-type dataset \
+  --include "Azure Logs/*" "ELK Logs/*" "Network Logs & PCAPs/*/zeek/*.log" \
+  --local-dir "$HOME/air-ds"
+```
+
+Download only these. The triage archives, disk images and memory dumps hold live web shells
+and attack tools.
+
+**2. Install the tool and load the logs.**
+
+```bash
+git clone https://github.com/m0nkspade/Agentic-AI-Research.git
+cd Agentic-AI-Research/Utils/labeling
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+ARTEX_DATASET="$HOME/air-ds" ./labels ingest
+```
+
+If you installed it earlier, run `git pull` and then only the last line. `ingest` lists the
+sources your copy doesn't have, which is expected for the triage ones.
+
+**3. Read the guide, then label.** The guide is built into the tool. It explains the four
+labels, the steps and every command:
+
+```bash
+./labels blind help
+```
+
+In short:
+
+```bash
+./labels blind                               # how many are done, and what's next
+./labels blind show                          # the next record to label
+./labels blind show 7                        # row 7 (--raw adds the original record)
+./labels blind show 7 --around               # what else happened on that host within a minute
+./labels blind show 7 -n 10                  # rows 7 to 16, in short form
+./labels blind show --all                    # all 300, in short form
+./labels blind show --patterns               # similar rows grouped together
+./labels blind mark 7 LABEL --note "why"     # save your label; several rows at once also works
+```
+
+LABEL is `agent`, `lab-operator`, `benign-automation` or `unknown`. Marking a row again
+replaces its label. Until you're done, run only `./labels ingest` and `./labels blind`: they
+never show a label, a rule or a batch, and the other commands do.
+
+**4. Send back** `Docs/second-labeller/moazzam-khan.csv`, where `mark` saves your labels.
+
+*For the first labeller:* to try it without touching that file, put `--sheet /tmp/practice.csv`
+right after `blind`. Score a returned sheet with `second_labeller.py score`
+([how](../../Docs/second-labeller/README.md)). Don't have a second labeller use `review`:
+batch names contain the label.
+
 ## Setup
 
 Python 3.9 or later.
@@ -308,6 +377,7 @@ from them.
 | `export.py`, `ids.py` | the label files and stable ids |
 | `checks.py` | the checks and the milestone test |
 | `sweep.py`, `sample.py`, `offsets.py`, `status.py` | the helpers above |
+| `blind.py` | the second labeller's view of the sample, and its guide; reads no labels, rules or proposals |
 | `secrets.py` | finds and masks credentials in command lines |
 
 Outside the package, `step_view.py` prints structure-only views of a step's records, and
