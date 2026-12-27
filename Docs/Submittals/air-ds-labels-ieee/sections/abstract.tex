@@ -1,11 +1,11 @@
 Defenders are being told that intrusions run by LLM agents must be caught by behaviour, not
-signatures, yet detection has been measured only in lab exercises, never for the stock alerts
-an enterprise runs. The obstacle is data: the only public enterprise telemetry of a real
-agent-driven intrusion, \airds{} (the \artex{}
-agent against a 15-VM Azure enterprise), ships without labels. We contribute an independent
+signatures, yet we know of no public measurement of how much of such an intrusion an
+enterprise's stock alerts catch. The obstacle is data: the only public enterprise telemetry of
+a real agent-driven intrusion that we know of, \airds{} (the \artex{} agent against a
+purpose-built 15-VM Azure enterprise), ships without labels. We contribute an independent
 record-level labelling of that intrusion: \num{144346} labelled records across 19 log
 sources, of which \num{107414} are the agent's, grouped into 135 time-ordered attack steps
-mapped to 79 MITRE ATT\&CK techniques, with an artefact register, an indicator register and a
+mapped to 79 MITRE ATT\&CK techniques and sub-techniques, with an artefact register, an indicator register and a
 crosswalk of \num{52148} duplicated records. Labels are proposed by tiered seed and pivot
 rules, accepted in reviewed batches, and verified by eight automated checks; they were frozen
 before any detector output was examined. Using them, we score every alert stream the

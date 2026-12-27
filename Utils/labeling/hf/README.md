@@ -76,7 +76,7 @@ cut further.
 | `artefacts.csv` | 1,272 | Files and tools the agent created or used, with host, path or name, SHA-256 where known, and step |
 | `indicators.csv` | 2,311 | Pivot register of indicators (file names, hashes, IP addresses, accounts, user agents) with first sighting |
 | `crosswalk.csv` | 52,148 | Records in other sources that are copies of a labelled record (the same event logged twice) |
-| `decisions.csv` | 136 | The reviewer's decisions: 130 accepted batches of proposed labels and 6 single-record settings |
+| `decisions.csv` | 136 | The reviewer's decision log: 130 batch acceptances (105 accepted batches in the release; some were accepted again after a rule change) and 6 single-record settings |
 | `ids.csv` | 145,618 | Register of the stable ids given to labels, steps and other objects |
 | `steps.draft.csv` | 78 | The first automatic grouping into steps, before review and splitting (kept for comparison) |
 | `artefacts.manual.csv`, `adjudication.md` | 0 | Empty templates for manual artefacts and labeller disagreements |

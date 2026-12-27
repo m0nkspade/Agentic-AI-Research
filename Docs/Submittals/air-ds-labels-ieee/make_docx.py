@@ -42,7 +42,7 @@ FRONT = {"Abstract": ("AbsHead", "ABSTRACT", "Abstract"),
          "Keywords": ("KeyWordHead", "KEYWORDS", "KeyWords"),
          "References": ("ReferenceHead", "REFERENCES", None)}
 # Column widths (twips) per table, in document order; each sums to one column, 4,800 (3.33 in).
-TABLE_COLS = [[1150, 750, 2900], [3700, 1100], [1390, 420, 730, 700, 700, 860],
+TABLE_COLS = [[1000, 700, 3100], [3700, 1100], [1390, 420, 730, 700, 700, 860],
               [2700, 460, 820, 820]]
 # Font size (half-points) for tables too wide for the 8 pt default: Table 3's six columns.
 TABLE_SZ = {2: 15}
@@ -111,6 +111,24 @@ def floats(tex):
     return re.sub(r"\\begin\{table\}.*?\\end\{table\}", tab, tex, flags=re.S)
 
 
+def separate_floats(tex):
+    """Word places floats where they stand, so two in a row would touch: move the second one
+    below the paragraph that follows it, so body text always sits between a table and a figure."""
+    pat = re.compile(r"\\begin\{(figure|table)\}.*?\\end\{\1\}", re.S)
+    for _ in range(20):
+        found = list(pat.finditer(tex))
+        pair = next(((a, b) for a, b in zip(found, found[1:]) if not tex[a.end():b.start()].strip()), None)
+        if not pair:
+            return tex
+        b = pair[1]
+        rest = tex[b.end():]
+        lead = len(rest) - len(rest.lstrip())
+        end = re.search(r"\n\s*\n", rest[lead:])
+        cut = b.end() + lead + (end.end() if end else len(rest) - lead)
+        tex = tex[:b.start()] + tex[b.end():cut].lstrip() + "\n" + b.group(0) + "\n\n" + tex[cut:]
+    raise SystemExit("could not separate adjacent floats")
+
+
 def resolve_refs(tex, secrefs):
     def ref(m):
         k = m.group(1)
@@ -140,7 +158,7 @@ def document(fm):
     body += "\n\\appendix\n\\input{sections/appendix}\n"
     body = re.sub(r"\\input\{(sections/\w+)\}", lambda m: read(m.group(1) + ".tex"), body)
     body, secrefs = number_sections(body)
-    body = macros(resolve_refs(floats(body), secrefs))
+    body = macros(resolve_refs(separate_floats(floats(body)), secrefs))
     ccs = "; ".join(r"\textbullet{} \textbf{%s} $\rightarrow$ \textit{%s}" % tuple(c.split("~", 1))
                     for c in fm["ccs"])
     author_tex = r" \and ".join(r"%s\\ %s\\ %s\\ %s" % (a["name"], a["institution"], a["place"], a["email"])
@@ -191,9 +209,23 @@ def styles_xml(s):
                '<w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" '
                'w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:rPr><w:sz w:val="16"/>'
                '<w:szCs w:val="16"/></w:rPr></w:style>')
+    s = keep_heads(s)
     pat = r'<w:style [^>]*w:styleId="Compact".*?</w:style>'
     return re.sub(pat, lambda _: compact, s, count=1, flags=re.S) if re.search(pat, s, re.S) \
         else s.replace("</w:styles>", compact + "</w:styles>")
+
+
+HEADS = ("AbsHead", "KeyWordHead", "RefFormatHead", "Head1", "Head2", "Head3", "ReferenceHead")
+
+
+def keep_heads(s):
+    """Keep each heading with the text below it: ACM's styles let one sit alone at the foot of a
+    column. CCSHead is based on KeyWordHead and inherits it. Figure captions stay in one piece."""
+    def keep(m):
+        return m.group(0) if "<w:keepNext" in m.group(0) else m.group(0).replace("<w:pPr>", "<w:pPr><w:keepNext/>", 1)
+    s = re.sub(r'<w:style [^>]*w:styleId="(?:%s)".*?</w:style>' % "|".join(HEADS), keep, s, flags=re.S)
+    return re.sub(r'(<w:style [^>]*w:styleId="FigureCaption"(?:(?!</w:style>).)*?<w:pPr>)(?!<w:keepLines)',
+                  r"\1<w:keepLines/>", s, flags=re.S)
 
 
 def para_text(p):
@@ -280,6 +312,15 @@ def document_xml(s, fm, template_doc):
     # Authors are centred, one per paragraph (the template's Authors style assumes a three-column grid).
     s = s.replace('<w:pStyle w:val="Authors" />', '<w:pStyle w:val="Authors" /><w:jc w:val="center" />')
 
+    # Keep each figure on the same page and column as its caption (below it), and each table
+    # caption with its table (above it).
+    def keep_next(m):
+        p = m.group(0)
+        if ("<w:drawing" in p or 'w:val="TableCaption"' in p) and "<w:keepNext" not in p:
+            p = re.sub(r'(<w:pStyle w:val="[^"]*" ?/>)', r"\1<w:keepNext />", p, count=1)
+        return p
+    s = re.sub(r"<w:p(?: [^>]*)?>.*?</w:p>", keep_next, s, flags=re.S)
+
     s = s.replace('<w:tblStyle w:val="Table" />', '<w:tblStyle w:val="Table" /><w:tblBorders>'
                   '<w:top w:val="single" w:sz="8" w:space="0" w:color="000000"/>'
                   '<w:bottom w:val="single" w:sz="8" w:space="0" w:color="000000"/></w:tblBorders>')
@@ -304,6 +345,11 @@ def fit_tables(s):
         t = t.replace('<w:tblW w:type="auto" w:w="0" />',
                       f'<w:tblW w:type="dxa" w:w="{sum(cols)}" /><w:tblLayout w:type="fixed" />'
                       '<w:tblCellMar><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar>')
+        # Keep the whole table in one column: every row but the last keeps with the next.
+        rows = list(re.finditer(r"<w:tr[ >].*?</w:tr>", t, re.S))
+        for r in reversed(rows[:-1]):
+            row = re.sub(r'(<w:pStyle w:val="Compact" ?/>)', r"\1<w:keepNext />", r.group(0))
+            t = t[:r.start()] + row + t[r.end():]
         grid = "".join(f'<w:gridCol w:w="{w}" />' for w in cols)
         t = re.sub(r"<w:tblGrid>.*?</w:tblGrid>", f"<w:tblGrid>{grid}</w:tblGrid>", t, flags=re.S)
         s = s[:m.start()] + t + TABLE_GAP + s[m.end():]
